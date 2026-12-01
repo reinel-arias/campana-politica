@@ -5,12 +5,36 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Ciudad, Lider } from '@/types';
 
-export default function LideresTable({ lideres, ciudades }: { lideres: Lider[]; ciudades: Ciudad[] }) {
+function BotonPagina({ titulo, icono, onClick, disabled }: {
+  titulo: string; icono: string; onClick: () => void; disabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={titulo}
+      aria-label={titulo}
+      className="p-2 rounded-lg text-blue-600 hover:bg-blue-50 disabled:text-slate-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+    >
+      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={icono} />
+      </svg>
+    </button>
+  );
+}
+
+export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
+  lideres: Lider[]; ciudades: Ciudad[]; porPaginaInicial: number;
+}) {
   const router = useRouter();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [ciudadId, setCiudadId] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(porPaginaInicial);
+  const [porPaginaTexto, setPorPaginaTexto] = useState(String(porPaginaInicial));
 
   const nombreCiudad = new Map(ciudades.map(c => [c.id, c.nombre]));
   const q = query.trim().toLowerCase();
@@ -19,6 +43,21 @@ export default function LideresTable({ lideres, ciudades }: { lideres: Lider[]; 
     (!q || `${l.nombre} ${l.apellidos}`.toLowerCase().includes(q) || l.cedula.toLowerCase().includes(q)) &&
     (!ciudadId || String(l.ciudad_id ?? '') === ciudadId)
   );
+
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
+  // Si la última página queda vacía (p. ej. al eliminar), se muestra la anterior
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const visibles = filtrados.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
+
+  const handlePorPagina = (valor: string) => {
+    const texto = valor.replace(/\D/g, '').slice(0, 4);
+    setPorPaginaTexto(texto);
+    const n = Number(texto);
+    if (n >= 1) {
+      setPorPagina(n);
+      setPagina(1);
+    }
+  };
 
   const allFilteredSelected = filtrados.length > 0 && filtrados.every(l => selected.has(l.id));
 
@@ -73,13 +112,13 @@ export default function LideresTable({ lideres, ciudades }: { lideres: Lider[]; 
         <input
           type="text"
           value={query}
-          onChange={e => setQuery(e.target.value)}
+          onChange={e => { setQuery(e.target.value); setPagina(1); }}
           placeholder="Buscar por nombre o cédula..."
           className="w-full max-w-xs border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <select
           value={ciudadId}
-          onChange={e => setCiudadId(e.target.value)}
+          onChange={e => { setCiudadId(e.target.value); setPagina(1); }}
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">Todas las ciudades</option>
@@ -121,7 +160,7 @@ export default function LideresTable({ lideres, ciudades }: { lideres: Lider[]; 
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {filtrados.map((lider) => (
+            {visibles.map((lider) => (
               <tr
                 key={lider.id}
                 onClick={() => router.push(`/lideres/${lider.id}`)}
@@ -176,6 +215,26 @@ export default function LideresTable({ lideres, ciudades }: { lideres: Lider[]; 
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+        <label className="flex items-center gap-2">
+          Registros por página:
+          <input
+            type="text"
+            inputMode="numeric"
+            value={porPaginaTexto}
+            onChange={e => handlePorPagina(e.target.value)}
+            onBlur={() => setPorPaginaTexto(String(porPagina))}
+            className="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </label>
+        <div className="flex items-center gap-1">
+          <BotonPagina titulo="Primera" icono="M12 5v14L2 12zM22 5v14L12 12z" onClick={() => setPagina(1)} disabled={paginaActual === 1} />
+          <BotonPagina titulo="Anterior" icono="M17 5v14L7 12z" onClick={() => setPagina(paginaActual - 1)} disabled={paginaActual === 1} />
+          <span className="px-2 whitespace-nowrap">Página {paginaActual} de {totalPaginas}</span>
+          <BotonPagina titulo="Siguiente" icono="M7 5v14l10-7z" onClick={() => setPagina(paginaActual + 1)} disabled={paginaActual === totalPaginas} />
+          <BotonPagina titulo="Última" icono="M2 5v14l10-7zM12 5v14l10-7z" onClick={() => setPagina(totalPaginas)} disabled={paginaActual === totalPaginas} />
+        </div>
       </div>
     </div>
   );

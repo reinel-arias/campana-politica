@@ -22,6 +22,11 @@ async function getLideres(): Promise<Lider[]> {
   return rows as Lider[];
 }
 
+function getLideresPorPagina(): number {
+  const n = Number(process.env.LIDERES_POR_PAGINA);
+  return Number.isInteger(n) && n > 0 ? n : 15;
+}
+
 export default async function LideresPage() {
   let lideres: Lider[] = [];
   let ciudades: Ciudad[] = [];
@@ -62,7 +67,7 @@ export default async function LideresPage() {
           </Link>
         </div>
       ) : (
-        <LideresTable lideres={lideres} ciudades={ciudades} />
+        <LideresTable lideres={lideres} ciudades={ciudades} porPaginaInicial={getLideresPorPagina()} />
       )}
     </div>
   );
