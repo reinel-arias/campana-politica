@@ -78,7 +78,7 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
                     className="cursor-pointer transition-colors hover:bg-blue-50"
                   >
                     <td className="px-5 py-3.5">
-                      <p className={`font-medium ${c.sexo === 'M' ? 'text-blue-700' : 'text-rose-600'}`}>
+                      <p className={`font-medium ${c.sexo === 'M' ? 'text-blue-700' : 'text-purple-700'}`}>
                         {c.apellidos}, {c.nombre}
                       </p>
                       {c.telefono && <p className="text-xs text-slate-400 mt-0.5">{c.telefono}</p>}
