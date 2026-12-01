@@ -55,7 +55,7 @@ async function getColaboradores(
 }
 
 async function getLideres(): Promise<Lider[]> {
-  const [rows] = await pool.query<RowDataPacket[]>('SELECT * FROM lideres ORDER BY apellidos, nombre');
+  const [rows] = await pool.query<RowDataPacket[]>("SELECT * FROM lideres ORDER BY CONCAT(nombre, ' ', apellidos)");
   return rows as Lider[];
 }
 
@@ -73,7 +73,7 @@ async function getBarrios(): Promise<Barrio[]> {
 
 async function getPuestos(): Promise<PuestoVotacion[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    'SELECT id, zona_id, codigo, nombre FROM puestos_votacion ORDER BY zona_id, codigo',
+    'SELECT id, zona_id, codigo, nombre FROM puestos_votacion ORDER BY nombre',
   );
   return rows as PuestoVotacion[];
 }

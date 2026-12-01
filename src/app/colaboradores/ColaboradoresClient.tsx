@@ -42,7 +42,7 @@ function getHab(c: Colaborador, key: HabKey): boolean {
 }
 
 function SearchableSelect({ items, value, onChange, placeholder = 'Todos...', minWidth = '180px' }: {
-  items: { id: number; nombre: string }[];
+  items: { id: number | string; nombre: string }[];
   value: string;
   onChange: (val: string) => void;
   placeholder?: string;
@@ -168,6 +168,8 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
     router.push('/colaboradores');
   };
 
+  const lideresDeFiltro = lideres.map((l) => ({ id: l.cedula, nombre: `${l.nombre} ${l.apellidos}` }));
+
   const barriosDeFiltro = comunaFiltro
     ? barrios.filter((b) => b.comuna_id.toString() === comunaFiltro)
     : barrios;
@@ -290,18 +292,13 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
           {/* Filtro por líder */}
           <div className="flex items-center gap-2">
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Líder</label>
-            <select
+            <SearchableSelect
+              items={lideresDeFiltro}
               value={liderFiltro}
-              onChange={(e) => handleLiderFiltro(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[190px]"
-            >
-              <option value="">Todos</option>
-              {lideres.map((l) => (
-                <option key={l.cedula} value={l.cedula}>
-                  {l.nombre} {l.apellidos}
-                </option>
-              ))}
-            </select>
+              onChange={handleLiderFiltro}
+              placeholder="Todos los líderes..."
+              minWidth="200px"
+            />
           </div>
 
           <div className="hidden sm:block w-px h-6 bg-slate-200" />
@@ -309,16 +306,13 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
           {/* Filtro por comuna */}
           <div className="flex items-center gap-2">
             <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Comuna</label>
-            <select
+            <SearchableSelect
+              items={comunas}
               value={comunaFiltro}
-              onChange={(e) => handleComunaFiltro(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white min-w-[160px]"
-            >
-              <option value="">Todas</option>
-              {comunas.map((c) => (
-                <option key={c.id} value={c.id}>{c.nombre}</option>
-              ))}
-            </select>
+              onChange={handleComunaFiltro}
+              placeholder="Todas las comunas..."
+              minWidth="170px"
+            />
           </div>
 
           {/* Filtro por barrio */}
