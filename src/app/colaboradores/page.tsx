@@ -4,6 +4,7 @@ import Link from 'next/link';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
 import { Colaborador, Lider, Comuna, Barrio, PuestoVotacion } from '@/types';
+import { getRegistrosPorPagina } from '@/lib/paginacion';
 import ColaboradoresClient from './ColaboradoresClient';
 
 async function getColaboradores(
@@ -133,6 +134,7 @@ export default async function ColaboradoresPage({
         selectedComuna={searchParams.comuna_id || ''}
         selectedBarrio={searchParams.barrio_id || ''}
         selectedPuesto={searchParams.puesto_id || ''}
+        porPaginaInicial={getRegistrosPorPagina()}
       />
     </div>
   );

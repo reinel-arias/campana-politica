@@ -4,6 +4,7 @@ import Link from 'next/link';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
 import { Ciudad, Lider } from '@/types';
+import { getRegistrosPorPagina } from '@/lib/paginacion';
 import LideresTable from './LideresTable';
 
 async function getCiudades(): Promise<Ciudad[]> {
@@ -20,11 +21,6 @@ async function getLideres(): Promise<Lider[]> {
     ORDER BY l.nombre, l.apellidos
   `);
   return rows as Lider[];
-}
-
-function getLideresPorPagina(): number {
-  const n = Number(process.env.LIDERES_POR_PAGINA);
-  return Number.isInteger(n) && n > 0 ? n : 15;
 }
 
 export default async function LideresPage() {
@@ -67,7 +63,7 @@ export default async function LideresPage() {
           </Link>
         </div>
       ) : (
-        <LideresTable lideres={lideres} ciudades={ciudades} porPaginaInicial={getLideresPorPagina()} />
+        <LideresTable lideres={lideres} ciudades={ciudades} porPaginaInicial={getRegistrosPorPagina()} />
       )}
     </div>
   );

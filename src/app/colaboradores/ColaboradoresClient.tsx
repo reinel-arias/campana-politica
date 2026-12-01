@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Colaborador, Lider, Comuna, Barrio, PuestoVotacion } from '@/types';
+import Paginacion, { usePaginacion } from '@/components/Paginacion';
 
 interface Props {
   colaboradores: Colaborador[];
@@ -15,6 +16,7 @@ interface Props {
   selectedComuna: string;
   selectedBarrio: string;
   selectedPuesto: string;
+  porPaginaInicial: number;
 }
 
 type HabKey = 'vehiculo' | 'perifoneo' | 'orador_publico' | 'redes_sociales';
@@ -106,7 +108,7 @@ function SearchableSelect({ items, value, onChange, placeholder = 'Todos...', mi
   );
 }
 
-export default function ColaboradoresClient({ colaboradores, lideres, comunas, barrios, puestos, selectedLider, selectedComuna, selectedBarrio, selectedPuesto }: Props) {
+export default function ColaboradoresClient({ colaboradores, lideres, comunas, barrios, puestos, selectedLider, selectedComuna, selectedBarrio, selectedPuesto, porPaginaInicial }: Props) {
   const router = useRouter();
   const [liderFiltro, setLiderFiltro] = useState(selectedLider);
   const [comunaFiltro, setComunaFiltro] = useState(selectedComuna);
@@ -118,6 +120,7 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
   const [deleting, setDeleting] = useState<number | null>(null);
 
   const navigate = (updates: Record<string, string>) => {
+    paginacion.setPagina(1);
     const params = new URLSearchParams();
     if (liderFiltro) params.set('lider_cedula', liderFiltro);
     if (comunaFiltro) params.set('comuna_id', comunaFiltro);
@@ -156,9 +159,11 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
       if (next.has(key)) { next.delete(key); } else { next.add(key); }
       return next;
     });
+    paginacion.setPagina(1);
   };
 
   const limpiarFiltros = () => {
+    paginacion.setPagina(1);
     setHabFiltros(new Set());
     setNombreFiltro('');
     setLiderFiltro('');
@@ -181,6 +186,8 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
     if (habFiltros.size > 0 && !Array.from(habFiltros).every((key) => getHab(c, key))) return false;
     return true;
   });
+
+  const { visibles, ...paginacion } = usePaginacion(filtrados, porPaginaInicial);
 
   const allFilteredSelected = filtrados.length > 0 && filtrados.every(c => selected.has(c.id));
 
@@ -284,7 +291,7 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
           <input
             type="text"
             value={nombreFiltro}
-            onChange={e => setNombreFiltro(e.target.value)}
+            onChange={e => { setNombreFiltro(e.target.value); paginacion.setPagina(1); }}
             placeholder="Buscar por nombre..."
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[200px]"
           />
@@ -423,6 +430,7 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
           </Link>
         </div>
       ) : (
+        <div className="space-y-4">
         <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -443,7 +451,7 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtrados.map((c) => (
+              {visibles.map((c) => (
                 <tr
                   key={c.id}
                   onClick={() => router.push(`/colaboradores/${c.id}`)}
@@ -493,6 +501,8 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
               ))}
             </tbody>
           </table>
+        </div>
+        <Paginacion {...paginacion} />
         </div>
       )}
     </>
