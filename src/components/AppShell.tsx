@@ -36,7 +36,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div
         className={[
           'fixed inset-y-0 left-0 z-30 w-60 overflow-hidden',
-          'lg:relative lg:z-auto lg:flex-shrink-0',
+          'lg:sticky lg:top-0 lg:bottom-auto lg:h-screen lg:z-auto lg:flex-shrink-0',
           'transition-[transform,width] duration-300 ease-in-out',
           open
             ? 'translate-x-0 lg:w-60'

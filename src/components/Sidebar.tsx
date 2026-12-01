@@ -26,7 +26,7 @@ export default function Sidebar({ onLinkClick }: Props) {
         <p className="text-slate-400 text-xs mt-1">Gestión de Colaboradores</p>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = item.href === '/'
             ? pathname === '/'
