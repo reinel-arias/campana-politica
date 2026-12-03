@@ -445,7 +445,8 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
                   />
                 </th>
                 <th className="text-left pl-2 pr-5 py-3 text-slate-600 font-semibold w-px whitespace-nowrap">Nombre</th>
-                <th className="text-left px-5 py-3 text-slate-600 font-semibold w-px whitespace-nowrap hidden md:table-cell">Edad / Barrio</th>
+                <th className="text-left px-5 py-3 text-slate-600 font-semibold w-px whitespace-nowrap hidden md:table-cell">Cédula / Edad</th>
+                <th className="text-left px-5 py-3 text-slate-600 font-semibold w-px whitespace-nowrap hidden md:table-cell">Ubicación</th>
                 <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden lg:table-cell">Líder</th>
                 <th className="px-5 py-3 w-px"></th>
               </tr>
@@ -472,8 +473,14 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
                     {c.telefono && <p className="text-xs text-slate-400 mt-0.5">{c.telefono}</p>}
                   </td>
                   <td className="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap hidden md:table-cell">
-                    <p>{calcularEdad(c.fecha_nacimiento)} años</p>
-                    {c.barrio_nombre && <p className="text-slate-400 mt-0.5">{c.barrio_nombre}</p>}
+                    <p className="font-mono">{c.cedula}</p>
+                    {c.fecha_nacimiento
+                      ? <p className="text-slate-400 mt-0.5">{calcularEdad(c.fecha_nacimiento)} años</p>
+                      : <p className="text-slate-300 mt-0.5">Sin fecha</p>}
+                  </td>
+                  <td className="px-5 py-3.5 text-slate-500 text-xs whitespace-nowrap hidden md:table-cell">
+                    <p className={c.comuna_nombre ? '' : 'text-slate-300'}>{c.comuna_nombre || 'Sin comuna'}</p>
+                    <p className={`mt-0.5 ${c.barrio_nombre ? 'text-slate-400' : 'text-slate-300'}`}>{c.barrio_nombre || 'Sin barrio'}</p>
                   </td>
                   <td className="px-5 py-3.5 text-slate-500 text-xs hidden lg:table-cell">
                     {c.lider_nombre
