@@ -28,7 +28,6 @@ export default async function CapturaEditarPage({ params }: { params: { id: stri
 
   return (
     <CapturaEditarClient
-      nombreLider={`${lider.nombre} ${lider.apellidos}`}
       colaboradorId={c.id}
       titulo={`${c.apellidos}, ${c.nombre}`}
       cedula={c.cedula}

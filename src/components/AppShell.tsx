@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import Sidebar from './Sidebar';
+import Sidebar, { NavItem } from './Sidebar';
+
+const capturaItems: NavItem[] = [
+  { href: '/captura',            label: 'Referidos', icon: '★' },
+  { href: '/captura/mi-cuenta',  label: 'Mi cuenta', icon: '⚙' },
+];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -13,11 +18,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (window.innerWidth < 1024) setOpen(false);
   }, []);
 
-  // Login principal y todo el portal de captura se muestran sin shell
-  if (pathname === '/login' || pathname.startsWith('/captura')) return <>{children}</>;
+  // El login se muestra sin shell; el portal del líder usa su propio menú
+  if (pathname === '/login' || pathname === '/captura/login') return <>{children}</>;
+  const esCaptura = pathname === '/captura' || pathname.startsWith('/captura/');
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch(esCaptura ? '/api/captura/auth/logout' : '/api/auth/logout', { method: 'POST' });
     router.push('/login');
     router.refresh();
   };
@@ -44,7 +50,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         ].join(' ')}
       >
         <div className="w-60 h-full">
-          <Sidebar onLinkClick={() => setOpen(false)} />
+          <Sidebar
+            onLinkClick={() => setOpen(false)}
+            items={esCaptura ? capturaItems : undefined}
+            subtitulo={esCaptura ? 'Portal del Líder' : undefined}
+          />
         </div>
       </div>
 

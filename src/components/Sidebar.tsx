@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const navItems = [
+export interface NavItem { href: string; label: string; icon: string }
+
+const navItems: NavItem[] = [
   { href: '/',               label: 'Dashboard',     icon: '⊞' },
   { href: '/lideres',        label: 'Líderes',        icon: '★' },
   { href: '/colaboradores',  label: 'Colaboradores',  icon: '⊹' },
@@ -14,23 +16,27 @@ const navItems = [
 
 interface Props {
   onLinkClick?: () => void;
+  items?: NavItem[];
+  subtitulo?: string;
 }
 
-export default function Sidebar({ onLinkClick }: Props) {
+export default function Sidebar({ onLinkClick, items = navItems, subtitulo = 'Gestión de Colaboradores' }: Props) {
   const pathname = usePathname();
+  // Activa la opción de ruta más larga que coincida ("/" solo en la raíz)
+  const activo = items
+    .filter((i) => pathname === i.href || (i.href !== '/' && pathname.startsWith(i.href + '/')))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <aside className="w-60 h-full bg-slate-900 flex flex-col">
       <div className="px-6 py-6 border-b border-slate-700">
         <h1 className="text-white font-bold text-lg leading-tight">Campaña</h1>
-        <p className="text-slate-400 text-xs mt-1">Gestión de Colaboradores</p>
+        <p className="text-slate-400 text-xs mt-1">{subtitulo}</p>
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
-          const isActive = item.href === '/'
-            ? pathname === '/'
-            : pathname.startsWith(item.href);
+        {items.map((item) => {
+          const isActive = item.href === activo;
           return (
             <Link
               key={item.href}

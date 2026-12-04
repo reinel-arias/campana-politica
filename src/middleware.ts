@@ -52,7 +52,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // ── API compartida: acepta sesión principal O de captura ─────────────────
-  const sharedApis = ['/api/barrios', '/api/puestos', '/api/colaboradores'];
+  const sharedApis = ['/api/barrios', '/api/puestos', '/api/colaboradores', '/api/ciudades'];
   if (sharedApis.some((p) => pathname.startsWith(p))) {
     const mainToken    = req.cookies.get('session')?.value;
     const capturaToken = req.cookies.get('captura-session')?.value;

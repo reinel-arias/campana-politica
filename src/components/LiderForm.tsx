@@ -19,6 +19,9 @@ const schema = z.object({
   clave:     z.string().max(255),
 });
 
+// Mi cuenta: la cédula es de solo lectura (y la API la ignora), así que no se valida
+const schemaCuenta = schema.extend({ cedula: z.string() });
+
 type FormValues = z.infer<typeof schema>;
 type SubmitValues = Omit<FormValues, 'ciudad_id'> & { ciudad_id: number | null };
 
@@ -26,9 +29,11 @@ interface Props {
   defaultValues?: Partial<LiderFormData>;
   onSubmit: (data: SubmitValues) => Promise<void>;
   isLoading?: boolean;
+  // Mi cuenta (portal del líder): cédula y usuario de solo lectura; clave vacía = no cambiarla
+  modoCuenta?: boolean;
 }
 
-export default function LiderForm({ defaultValues, onSubmit, isLoading }: Props) {
+export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuenta }: Props) {
   const [showClave, setShowClave] = useState(false);
   const [ciudades, setCiudades] = useState<Ciudad[]>([]);
 
@@ -40,7 +45,7 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading }: Props)
   }, []);
 
   const { register, control, handleSubmit, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(modoCuenta ? schemaCuenta : schema),
     defaultValues: {
       cedula:    defaultValues?.cedula    ?? '',
       nombre:    defaultValues?.nombre    ?? '',
@@ -62,7 +67,7 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading }: Props)
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <Field label="Cédula *" error={errors.cedula?.message}>
-          <input {...register('cedula')} placeholder="Ej: 1234567890" className={inputCls(!!errors.cedula)} />
+          <input {...register('cedula')} readOnly={modoCuenta} placeholder="Ej: 1234567890" className={`${inputCls(!!errors.cedula)} ${modoCuenta ? lectura : ''}`} />
         </Field>
         <Field label="Teléfono" error={errors.telefono?.message}>
           <input {...register('telefono')} placeholder="Ej: 3001234567" className={inputCls(!!errors.telefono)} />
@@ -103,17 +108,17 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading }: Props)
       </Field>
 
       <div className="border-t border-slate-100 pt-5">
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">Acceso al portal de captura</p>
+        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">{modoCuenta ? 'Acceso al portal' : 'Acceso al portal de captura'}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <Field label="Usuario" error={errors.usuario?.message}>
-            <input {...register('usuario')} placeholder="usuario_captura" autoComplete="off" className={inputCls(!!errors.usuario)} />
+            <input {...register('usuario')} readOnly={modoCuenta} placeholder="usuario_captura" autoComplete="off" className={`${inputCls(!!errors.usuario)} ${modoCuenta ? lectura : ''}`} />
           </Field>
           <Field label="Clave" error={errors.clave?.message}>
             <div className="relative">
               <input
                 {...register('clave')}
                 type={showClave ? 'text' : 'password'}
-                placeholder="Clave de acceso"
+                placeholder={modoCuenta ? 'Dejar vacía para no cambiarla' : 'Clave de acceso'}
                 autoComplete="new-password"
                 className={`${inputCls(!!errors.clave)} pr-24`}
               />
@@ -135,7 +140,7 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading }: Props)
           disabled={isLoading}
           className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {isLoading ? 'Guardando...' : 'Guardar Líder'}
+          {isLoading ? 'Guardando...' : modoCuenta ? 'Guardar cambios' : 'Guardar Líder'}
         </button>
       </div>
     </form>
@@ -151,6 +156,8 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     </div>
   );
 }
+
+const lectura = '!bg-slate-100 text-slate-500 cursor-not-allowed';
 
 function inputCls(hasError: boolean) {
   return `w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition ${

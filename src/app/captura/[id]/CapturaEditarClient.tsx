@@ -6,13 +6,11 @@ import { useRouter } from 'next/navigation';
 import ColaboradorForm from '@/components/ColaboradorForm';
 import HabilidadesPanel from '@/components/HabilidadesPanel';
 import { Comuna, Zona, Habilidades } from '@/types';
-import CapturaHeader from '../CapturaHeader';
 
 type FormProps = ComponentProps<typeof ColaboradorForm>;
 type FormValues = Parameters<FormProps['onSubmit']>[0];
 
 interface Props {
-  nombreLider: string;
   colaboradorId: number;
   titulo: string;
   cedula: string;
@@ -23,7 +21,7 @@ interface Props {
 }
 
 export default function CapturaEditarClient({
-  nombreLider, colaboradorId, titulo, cedula, comunas, zonas, defaultValues, habilidades,
+  colaboradorId, titulo, cedula, comunas, zonas, defaultValues, habilidades,
 }: Props) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -51,8 +49,7 @@ export default function CapturaEditarClient({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <CapturaHeader nombreLider={nombreLider} />
+    <div>
 
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-5">
         <div>

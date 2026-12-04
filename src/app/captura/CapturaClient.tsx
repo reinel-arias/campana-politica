@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import ColaboradorForm from '@/components/ColaboradorForm';
 import { Comuna, Zona } from '@/types';
-import CapturaHeader from './CapturaHeader';
 
 type FormValues = {
   cedula: string; nombre: string; apellidos: string;
@@ -29,11 +28,10 @@ const HAB_INICIAL: Record<HabKey, boolean> = {
 interface Props {
   comunas: Comuna[];
   zonas: Zona[];
-  nombreLider: string;
   liderCedula: string;
 }
 
-export default function CapturaClient({ comunas, zonas, nombreLider, liderCedula }: Props) {
+export default function CapturaClient({ comunas, zonas, liderCedula }: Props) {
   const [habilidades, setHabilidades] = useState<Record<HabKey, boolean>>(HAB_INICIAL);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -78,8 +76,7 @@ export default function CapturaClient({ comunas, zonas, nombreLider, liderCedula
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <CapturaHeader nombreLider={nombreLider} />
+    <div>
 
       {/* Contenido */}
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-5">

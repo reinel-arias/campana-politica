@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import CapturaHeader from './CapturaHeader';
 
 export interface ColaboradorFila {
   id: number;
@@ -37,14 +36,12 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <CapturaHeader nombreLider={nombreLider} />
-
+    <div>
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Mis Colaboradores</h2>
-            <p className="text-slate-500 text-sm mt-1">{colaboradores.length} colaboradores</p>
+            <h2 className="text-xl font-bold text-slate-900">Referidos</h2>
+            <p className="text-slate-500 text-sm mt-1">de {nombreLider} · {colaboradores.length} colaboradores</p>
           </div>
           <Link
             href="/captura/nuevo"
