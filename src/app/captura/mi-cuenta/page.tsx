@@ -37,8 +37,9 @@ export default function MiCuentaPage() {
       return;
     }
     setSuccess(true);
-    // Vuelve a mostrar los datos guardados, con la clave vacía
-    setLider({ ...(data as unknown as LiderFormData), clave: '' });
+    // Vuelve a mostrar los datos guardados; si la clave se dejó vacía, sigue la anterior
+    const guardado = data as unknown as LiderFormData;
+    setLider({ ...guardado, clave: guardado.clave || lider?.clave || '' });
     setFormKey((k) => k + 1);
     router.refresh();
   };

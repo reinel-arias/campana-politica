@@ -29,7 +29,7 @@ interface Props {
   defaultValues?: Partial<LiderFormData>;
   onSubmit: (data: SubmitValues) => Promise<void>;
   isLoading?: boolean;
-  // Mi cuenta (portal del líder): cédula y usuario de solo lectura; clave vacía = no cambiarla
+  // Mi cuenta (portal del líder): cédula y usuario de solo lectura; si se borra la clave, no se cambia
   modoCuenta?: boolean;
 }
 
@@ -118,7 +118,7 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
               <input
                 {...register('clave')}
                 type={showClave ? 'text' : 'password'}
-                placeholder={modoCuenta ? 'Dejar vacía para no cambiarla' : 'Clave de acceso'}
+                placeholder="Clave de acceso"
                 autoComplete="new-password"
                 className={`${inputCls(!!errors.clave)} pr-24`}
               />

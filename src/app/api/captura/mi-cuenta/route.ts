@@ -15,9 +15,9 @@ export async function GET(req: NextRequest) {
   const usuario = usuarioDeSesion(req);
   if (!usuario) return NextResponse.json({ error: 'Sesión no válida' }, { status: 401 });
   try {
-    // Sin la clave: no se envía al navegador
+    // Incluye la clave: el líder puede ver la suya con "Mostrar clave" (igual que en la app principal)
     const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario FROM lideres WHERE usuario = ?',
+      'SELECT cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave FROM lideres WHERE usuario = ?',
       [usuario],
     );
     if (rows.length === 0) return NextResponse.json({ error: 'Líder no encontrado' }, { status: 404 });
