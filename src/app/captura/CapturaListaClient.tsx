@@ -7,12 +7,14 @@ import CapturaHeader from './CapturaHeader';
 
 export interface ColaboradorFila {
   id: number;
+  cedula: string;
   nombre: string;
   apellidos: string;
   sexo: 'M' | 'F';
   telefono: string;
-  edad: number;
+  edad: number | null;
   barrio_nombre: string | null;
+  comuna_nombre: string | null;
   puesto: string | null;
 }
 
@@ -65,7 +67,8 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50">
                   <th className="text-left px-5 py-3 text-slate-600 font-semibold">Nombre</th>
-                  <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden sm:table-cell">Edad / Barrio</th>
+                  <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden sm:table-cell">Cédula / Edad</th>
+                  <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden sm:table-cell">Ubicación</th>
                   <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden md:table-cell">Puesto Votación</th>
                   <th className="px-5 py-3 w-px"></th>
                 </tr>
@@ -84,8 +87,14 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
                       {c.telefono && <p className="text-xs text-slate-400 mt-0.5">{c.telefono}</p>}
                     </td>
                     <td className="px-5 py-3.5 text-slate-500 text-xs hidden sm:table-cell">
-                      <p>{c.edad} años</p>
-                      {c.barrio_nombre && <p className="text-slate-400 mt-0.5">{c.barrio_nombre}</p>}
+                      <p className="font-mono">{c.cedula}</p>
+                      {c.edad !== null
+                        ? <p className="text-slate-400 mt-0.5">{c.edad} años</p>
+                        : <p className="text-slate-300 mt-0.5">Sin fecha</p>}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-500 text-xs hidden sm:table-cell">
+                      <p className={c.comuna_nombre ? '' : 'text-slate-300'}>{c.comuna_nombre || 'Sin comuna'}</p>
+                      <p className={`mt-0.5 ${c.barrio_nombre ? 'text-slate-400' : 'text-slate-300'}`}>{c.barrio_nombre || 'Sin barrio'}</p>
                     </td>
                     <td className="px-5 py-3.5 text-slate-500 text-xs hidden md:table-cell">
                       {c.puesto ?? '—'}
