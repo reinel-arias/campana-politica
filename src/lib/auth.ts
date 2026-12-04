@@ -30,21 +30,32 @@ export function verifyCredentials(username: string, password: string, filename =
 // Va dentro de la firma para que un token de un tipo no sirva como el otro.
 export type SessionScope = 'main' | 'captura';
 
-function hmacHex(username: string, scope: SessionScope): string {
-  return crypto.createHmac('sha256', SECRET).update(`${scope}:${username}`).digest('hex');
+// Duración de la sesión (cookie y vencimiento dentro de la firma)
+export const SESION_SEGUNDOS = 60 * 60 * 8;
+
+function hmacHex(payload: string, scope: SessionScope): string {
+  return crypto.createHmac('sha256', SECRET).update(`${scope}:${payload}`).digest('hex');
 }
 
-export function createToken(username: string, scope: SessionScope): string {
-  return Buffer.from(`${username}:${hmacHex(username, scope)}`).toString('base64url');
+// Token = base64url("<sujeto>|<vence>:<firma>"). El sujeto es el usuario en la app
+// principal y el id del líder en el portal (así cambiar el usuario no afecta la sesión
+// y una sesión vieja nunca sirve para otro líder). Validar igual en middleware.ts.
+export function createToken(sujeto: string, scope: SessionScope): string {
+  const payload = `${sujeto}|${Math.floor(Date.now() / 1000) + SESION_SEGUNDOS}`;
+  return Buffer.from(`${payload}:${hmacHex(payload, scope)}`).toString('base64url');
 }
 
+// Devuelve el sujeto, o null si la firma no es válida o la sesión venció
 export function verifyToken(token: string, scope: SessionScope): string | null {
   try {
     const raw = Buffer.from(token, 'base64url').toString('utf-8');
     const i = raw.lastIndexOf(':');
-    const username = raw.slice(0, i);
+    const payload = raw.slice(0, i);
     const hash = raw.slice(i + 1);
-    return hash === hmacHex(username, scope) ? username : null;
+    const j = payload.lastIndexOf('|');
+    if (j < 1 || hash !== hmacHex(payload, scope)) return null;
+    if (!(Number(payload.slice(j + 1)) > Date.now() / 1000)) return null;
+    return payload.slice(0, j);
   } catch {
     return null;
   }

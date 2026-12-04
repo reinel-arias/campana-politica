@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const SECRET = process.env.AUTH_SECRET ?? 'campana-key-2024';
 
-// scope debe coincidir con el de createToken en lib/auth.ts
+// Misma validación que verifyToken en lib/auth.ts: "<sujeto>|<vence>:<firma>"
 async function verifySession(token: string, scope: 'main' | 'captura'): Promise<boolean> {
   try {
     const raw = atob(token.replace(/-/g, '+').replace(/_/g, '/'));
     const i = raw.lastIndexOf(':');
-    const username = raw.slice(0, i);
+    const payload = raw.slice(0, i);
     const hashHex = raw.slice(i + 1);
+    const j = payload.lastIndexOf('|');
+    if (j < 1 || !(Number(payload.slice(j + 1)) > Date.now() / 1000)) return false;
 
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
@@ -18,7 +20,7 @@ async function verifySession(token: string, scope: 'main' | 'captura'): Promise<
       false,
       ['sign'],
     );
-    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`${scope}:${username}`));
+    const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`${scope}:${payload}`));
     const expected = Array.from(new Uint8Array(sig))
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('');

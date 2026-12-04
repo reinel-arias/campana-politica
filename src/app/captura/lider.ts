@@ -6,14 +6,22 @@ import { verifyToken } from '@/lib/auth';
 
 export interface LiderSesion { nombre: string; apellidos: string; cedula: string }
 
+// Id del líder de la cookie captura-session (o null si no hay sesión válida)
+export function getLiderIdDeToken(token: string | undefined): number | null {
+  const id = token ? Number(verifyToken(token, 'captura')) : NaN;
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+// Condición para que un líder pueda usar el portal (si le quitan el usuario, pierde el acceso)
+export const CON_ACCESO = "usuario IS NOT NULL AND usuario <> ''";
+
 // Líder dueño de la cookie captura-session (o null si no hay sesión válida)
 export async function getLiderDeSesion(): Promise<LiderSesion | null> {
-  const token = cookies().get('captura-session')?.value;
-  const usuario = token ? verifyToken(token, 'captura') : null;
-  if (!usuario) return null;
+  const id = getLiderIdDeToken(cookies().get('captura-session')?.value);
+  if (!id) return null;
   const [rows] = await pool.query<RowDataPacket[]>(
-    'SELECT nombre, apellidos, cedula FROM lideres WHERE usuario = ?',
-    [usuario],
+    `SELECT nombre, apellidos, cedula FROM lideres WHERE id = ? AND ${CON_ACCESO}`,
+    [id],
   );
   return rows.length > 0 ? rows[0] as LiderSesion : null;
 }

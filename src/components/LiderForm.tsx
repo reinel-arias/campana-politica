@@ -19,8 +19,12 @@ const schema = z.object({
   clave:     z.string().max(255),
 });
 
-// Mi cuenta: la cédula es de solo lectura (y la API la ignora), así que no se valida
-const schemaCuenta = schema.extend({ cedula: z.string() });
+// Mi cuenta: la cédula es de solo lectura (y la API la ignora), así que no se valida;
+// el usuario es obligatorio y con el mismo formato que exige la API
+const schemaCuenta = schema.extend({
+  cedula:  z.string(),
+  usuario: z.string().trim().regex(/^[A-Za-z0-9._-]{3,50}$/, 'De 3 a 50 caracteres: letras, números, punto, guion o guion bajo'),
+});
 
 type FormValues = z.infer<typeof schema>;
 type SubmitValues = Omit<FormValues, 'ciudad_id'> & { ciudad_id: number | null };
@@ -29,7 +33,7 @@ interface Props {
   defaultValues?: Partial<LiderFormData>;
   onSubmit: (data: SubmitValues) => Promise<void>;
   isLoading?: boolean;
-  // Mi cuenta (portal del líder): cédula y usuario de solo lectura; si se borra la clave, no se cambia
+  // Mi cuenta (portal del líder): cédula de solo lectura; si se borra la clave, no se cambia
   modoCuenta?: boolean;
 }
 
@@ -111,7 +115,7 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">{modoCuenta ? 'Acceso al portal' : 'Acceso al portal de captura'}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <Field label="Usuario" error={errors.usuario?.message}>
-            <input {...register('usuario')} readOnly={modoCuenta} placeholder="usuario_captura" autoComplete="off" className={`${inputCls(!!errors.usuario)} ${modoCuenta ? lectura : ''}`} />
+            <input {...register('usuario')} placeholder="usuario_captura" autoComplete="off" className={inputCls(!!errors.usuario)} />
           </Field>
           <Field label="Clave" error={errors.clave?.message}>
             <div className="relative">
