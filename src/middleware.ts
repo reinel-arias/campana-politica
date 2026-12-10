@@ -54,8 +54,13 @@ export async function middleware(req: NextRequest) {
   }
 
   // ── API compartida: acepta sesión principal O de captura ─────────────────
+  // comunas y zonas: el líder solo puede leer las listas (formulario de Mi cuenta)
   const sharedApis = ['/api/barrios', '/api/puestos', '/api/colaboradores', '/api/ciudades'];
-  if (sharedApis.some((p) => pathname.startsWith(p))) {
+  const soloLectura = ['/api/comunas', '/api/zonas'];
+  if (
+    sharedApis.some((p) => pathname.startsWith(p)) ||
+    (req.method === 'GET' && soloLectura.includes(pathname))
+  ) {
     const mainToken    = req.cookies.get('session')?.value;
     const capturaToken = req.cookies.get('captura-session')?.value;
     if (

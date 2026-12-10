@@ -28,6 +28,11 @@ export interface Lider {
   email?: string | null;
   usuario?: string | null;
   clave?: string | null;
+  fecha_nacimiento?: string | null;   // AAAA-MM-DD
+  barrio_id?: number | null;
+  puesto_votacion_id?: number | null;
+  initial_comuna_id?: number | null;  // comuna del barrio (solo lectura)
+  initial_zona_id?: number | null;    // zona del puesto (solo lectura)
   creado_en?: string;
   total_colaboradores?: number;
 }
@@ -74,6 +79,11 @@ export interface LiderFormData {
   email?: string | null;
   usuario?: string | null;
   clave?: string | null;
+  fecha_nacimiento?: string | null;
+  barrio_id?: number | null;
+  puesto_votacion_id?: number | null;
+  initial_comuna_id?: number | null;
+  initial_zona_id?: number | null;
 }
 
 export interface Gestion {

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { LIDER_EXTRA_COLUMNAS, LIDER_EXTRA_JOINS, LIDER_EXTRA_CAMPOS, liderExtraValores, esReferenciaInvalida } from '@/lib/liderExtra';
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
-      'SELECT * FROM lideres WHERE id = ?',
+      `SELECT l.*, ${LIDER_EXTRA_COLUMNAS} FROM lideres l ${LIDER_EXTRA_JOINS} WHERE l.id = ?`,
       [params.id]
     );
     if (rows.length === 0) {
@@ -34,6 +35,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       (direccion || '').trim(), (telefono || '').trim(),
       email?.trim() || null, usuario?.trim() || null,
     ];
+    fields.push(...LIDER_EXTRA_CAMPOS.map((c) => `${c}=?`));
+    values.push(...liderExtraValores(body));
     if (clave?.trim()) {
       fields.push('clave=?');
       values.push(clave.trim());
@@ -54,6 +57,9 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     if (mysqlError.code === 'ER_DUP_ENTRY') {
       const msg = mysqlError.message?.includes('usuario') ? 'Ya existe un líder con ese usuario' : 'Ya existe un líder con esa cédula';
       return NextResponse.json({ error: msg }, { status: 409 });
+    }
+    if (esReferenciaInvalida(error)) {
+      return NextResponse.json({ error: 'El barrio o el puesto de votación no existe' }, { status: 400 });
     }
     console.error(error);
     return NextResponse.json({ error: 'Error al actualizar líder' }, { status: 500 });

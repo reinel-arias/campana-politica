@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { LIDER_EXTRA_CAMPOS, liderExtraValores, esReferenciaInvalida } from '@/lib/liderExtra';
 
 export async function GET() {
   try {
@@ -28,12 +29,14 @@ export async function POST(req: NextRequest) {
     }
 
     const [result] = await pool.query<ResultSetHeader>(
-      'INSERT INTO lideres (cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      `INSERT INTO lideres (cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave, ${LIDER_EXTRA_CAMPOS.join(', ')})
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         cedula.trim(), nombre.trim(), apellidos.trim(),
         sexo || null, ciudad_id || null,
         (direccion || '').trim(), (telefono || '').trim(),
         email?.trim() || null, usuario?.trim() || null, clave?.trim() || null,
+        ...liderExtraValores(body),
       ]
     );
 
@@ -43,6 +46,9 @@ export async function POST(req: NextRequest) {
     if (mysqlError.code === 'ER_DUP_ENTRY') {
       const msg = mysqlError.message?.includes('usuario') ? 'Ya existe un líder con ese usuario' : 'Ya existe un líder con esa cédula';
       return NextResponse.json({ error: msg }, { status: 409 });
+    }
+    if (esReferenciaInvalida(error)) {
+      return NextResponse.json({ error: 'El barrio o el puesto de votación no existe' }, { status: 400 });
     }
     console.error(error);
     return NextResponse.json({ error: 'Error al crear líder' }, { status: 500 });

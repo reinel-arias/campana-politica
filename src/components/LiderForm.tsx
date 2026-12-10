@@ -4,7 +4,22 @@ import { Controller, useForm } from 'react-hook-form';
 import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Ciudad, LiderFormData } from '@/types';
+import DatePicker, { registerLocale } from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { es } from 'date-fns/locale';
+import { Ciudad, Comuna, Barrio, Zona, PuestoVotacion, LiderFormData } from '@/types';
+
+registerLocale('es', es);
+
+// La fecha viaja como texto AAAA-MM-DD; se convierte en fecha local (sin UTC) para no correr el día
+const aFecha = (s: string) => {
+  const [a, m, d] = s.split('-').map(Number);
+  return a && m && d ? new Date(a, m - 1, d) : null;
+};
+const aTexto = (f: Date) =>
+  `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+
+const aId = (s: string) => (s ? Number(s) : null);
 
 const schema = z.object({
   cedula:    z.string().min(5, 'Mínimo 5 caracteres').max(20),
@@ -17,6 +32,9 @@ const schema = z.object({
   email:     z.union([z.string().email('Email inválido'), z.literal('')]),
   usuario:   z.string().max(100),
   clave:     z.string().max(255),
+  fecha_nacimiento:   z.string(),
+  barrio_id:          z.string(),
+  puesto_votacion_id: z.string(),
 });
 
 // Mi cuenta: la cédula es de solo lectura (y la API la ignora), así que no se valida;
@@ -27,7 +45,11 @@ const schemaCuenta = schema.extend({
 });
 
 type FormValues = z.infer<typeof schema>;
-type SubmitValues = Omit<FormValues, 'ciudad_id'> & { ciudad_id: number | null };
+type SubmitValues = Omit<FormValues, 'ciudad_id' | 'barrio_id' | 'puesto_votacion_id'> & {
+  ciudad_id: number | null;
+  barrio_id: number | null;
+  puesto_votacion_id: number | null;
+};
 
 interface Props {
   defaultValues?: Partial<LiderFormData>;
@@ -40,15 +62,35 @@ interface Props {
 export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuenta }: Props) {
   const [showClave, setShowClave] = useState(false);
   const [ciudades, setCiudades] = useState<Ciudad[]>([]);
+  const [comunas, setComunas] = useState<Comuna[]>([]);
+  const [zonas, setZonas] = useState<Zona[]>([]);
+  const [barrios, setBarrios] = useState<Barrio[]>([]);
+  const [puestos, setPuestos] = useState<PuestoVotacion[]>([]);
+  const [comunaId, setComunaId] = useState(defaultValues?.initial_comuna_id ? String(defaultValues.initial_comuna_id) : '');
+  const [zonaId, setZonaId] = useState(defaultValues?.initial_zona_id ? String(defaultValues.initial_zona_id) : '');
 
   useEffect(() => {
-    fetch('/api/ciudades')
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setCiudades)
-      .catch(() => setCiudades([]));
+    const cargar = <T,>(url: string, set: (v: T[]) => void) =>
+      fetch(url).then((r) => (r.ok ? r.json() : [])).then(set).catch(() => set([]));
+    cargar('/api/ciudades', setCiudades);
+    cargar('/api/comunas', setComunas);
+    cargar('/api/zonas', setZonas);
   }, []);
 
-  const { register, control, handleSubmit, formState: { errors } } = useForm<FormValues>({
+  // Cascadas: los barrios de la comuna y los puestos de la zona elegidas
+  useEffect(() => {
+    if (!comunaId) { setBarrios([]); return; }
+    fetch(`/api/barrios?comuna_id=${comunaId}`)
+      .then((r) => (r.ok ? r.json() : [])).then(setBarrios).catch(() => setBarrios([]));
+  }, [comunaId]);
+
+  useEffect(() => {
+    if (!zonaId) { setPuestos([]); return; }
+    fetch(`/api/puestos?zona_id=${zonaId}`)
+      .then((r) => (r.ok ? r.json() : [])).then(setPuestos).catch(() => setPuestos([]));
+  }, [zonaId]);
+
+  const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(modoCuenta ? schemaCuenta : schema),
     defaultValues: {
       cedula:    defaultValues?.cedula    ?? '',
@@ -61,12 +103,20 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
       email:     defaultValues?.email     ?? '',
       usuario:   defaultValues?.usuario   ?? '',
       clave:     defaultValues?.clave ?? '',
+      fecha_nacimiento:   defaultValues?.fecha_nacimiento ?? '',
+      barrio_id:          defaultValues?.barrio_id ? String(defaultValues.barrio_id) : '',
+      puesto_votacion_id: defaultValues?.puesto_votacion_id ? String(defaultValues.puesto_votacion_id) : '',
     },
   });
 
   return (
     <form
-      onSubmit={handleSubmit((data) => onSubmit({ ...data, ciudad_id: data.ciudad_id ? Number(data.ciudad_id) : null }))}
+      onSubmit={handleSubmit((data) => onSubmit({
+        ...data,
+        ciudad_id: aId(data.ciudad_id),
+        barrio_id: aId(data.barrio_id),
+        puesto_votacion_id: aId(data.puesto_votacion_id),
+      }))}
       className="space-y-5"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -103,6 +153,26 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
             )}
           />
         </Field>
+        <Field label="Fecha de nacimiento">
+          <Controller
+            name="fecha_nacimiento"
+            control={control}
+            render={({ field }) => (
+              <DatePicker
+                locale="es"
+                dateFormat="dd/MM/yyyy"
+                placeholderText="dd/mm/aaaa"
+                showYearDropdown
+                scrollableYearDropdown
+                yearDropdownItemNumber={80}
+                maxDate={new Date()}
+                isClearable
+                selected={field.value ? aFecha(field.value) : null}
+                onChange={(fecha: Date | null) => field.onChange(fecha ? aTexto(fecha) : '')}
+              />
+            )}
+          />
+        </Field>
       </div>
       <Field label="Dirección" error={errors.direccion?.message}>
         <input {...register('direccion')} placeholder="Dirección completa" className={inputCls(!!errors.direccion)} />
@@ -110,6 +180,54 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
       <Field label="Correo electrónico" error={errors.email?.message}>
         <input {...register('email')} type="email" placeholder="correo@ejemplo.com" className={inputCls(!!errors.email)} />
       </Field>
+
+      {/* Cascadas Comuna → Barrio y Zona → Puesto (todo opcional) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Field label="Comuna">
+          <select
+            value={comunaId}
+            onChange={(e) => { setComunaId(e.target.value); setValue('barrio_id', ''); }}
+            className={inputCls(false)}
+          >
+            <option value="">Sin comuna</option>
+            {comunas.map((c) => <option key={c.id} value={String(c.id)}>{c.nombre}</option>)}
+          </select>
+        </Field>
+        <Field label="Barrio">
+          <Controller
+            name="barrio_id"
+            control={control}
+            render={({ field }) => (
+              <select {...field} disabled={!comunaId} className={inputCls(false)}>
+                <option value="">{comunaId ? 'Sin barrio' : 'Primero selecciona una comuna'}</option>
+                {barrios.map((b) => <option key={b.id} value={String(b.id)}>{b.nombre}</option>)}
+              </select>
+            )}
+          />
+        </Field>
+        <Field label="Zona de votación">
+          <select
+            value={zonaId}
+            onChange={(e) => { setZonaId(e.target.value); setValue('puesto_votacion_id', ''); }}
+            className={inputCls(false)}
+          >
+            <option value="">Sin zona</option>
+            {zonas.map((z) => <option key={z.id} value={String(z.id)}>Zona {z.codigo}</option>)}
+          </select>
+        </Field>
+        <Field label="Puesto de votación">
+          <Controller
+            name="puesto_votacion_id"
+            control={control}
+            render={({ field }) => (
+              <select {...field} disabled={!zonaId} className={inputCls(false)}>
+                <option value="">{zonaId ? 'Sin puesto' : 'Primero selecciona una zona'}</option>
+                {puestos.map((p) => <option key={p.id} value={String(p.id)}>{p.codigo} — {p.nombre}</option>)}
+              </select>
+            )}
+          />
+        </Field>
+      </div>
 
       <div className="border-t border-slate-100 pt-5">
         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-4">{modoCuenta ? 'Acceso al portal' : 'Acceso al portal de captura'}</p>

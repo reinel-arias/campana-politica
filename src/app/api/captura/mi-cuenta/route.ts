@@ -3,6 +3,7 @@ import pool from '@/lib/db';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
 import { readUsers } from '@/lib/auth';
 import { getLiderIdDeToken, CON_ACCESO } from '@/app/captura/lider';
+import { LIDER_EXTRA_COLUMNAS, LIDER_EXTRA_JOINS, LIDER_EXTRA_CAMPOS, liderExtraValores, esReferenciaInvalida } from '@/lib/liderExtra';
 
 // Mi cuenta: el líder solo ve y modifica su propio registro (el id de su sesión).
 // Nunca recibe un id del navegador. La cédula no se cambia aquí.
@@ -17,7 +18,8 @@ export async function GET(req: NextRequest) {
   try {
     // Incluye la clave: el líder puede ver la suya con "Mostrar clave" (igual que en la app principal)
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave FROM lideres WHERE id = ? AND ${CON_ACCESO}`,
+      `SELECT l.cedula, l.nombre, l.apellidos, l.sexo, l.ciudad_id, l.direccion, l.telefono, l.email, l.usuario, l.clave, ${LIDER_EXTRA_COLUMNAS}
+       FROM lideres l ${LIDER_EXTRA_JOINS} WHERE l.id = ? AND ${CON_ACCESO}`,
       [id],
     );
     if (rows.length === 0) return NextResponse.json({ error: 'Líder no encontrado' }, { status: 404 });
@@ -69,6 +71,8 @@ export async function PUT(req: NextRequest) {
 
     const fields = ['nombre=?', 'apellidos=?', 'sexo=?', 'ciudad_id=?', 'direccion=?', 'telefono=?', 'email=?', 'usuario=?'];
     const values: unknown[] = [nombre, apellidos, sexo, ciudadId, texto(body.direccion, 255), texto(body.telefono, 20), email || null, usuario];
+    fields.push(...LIDER_EXTRA_CAMPOS.map((c) => `${c}=?`));
+    values.push(...liderExtraValores(body));
     if (clave) {
       fields.push('clave=?');
       values.push(clave);
@@ -85,6 +89,9 @@ export async function PUT(req: NextRequest) {
     // Dos líderes tomando el mismo usuario a la vez: lo detiene el índice único
     if ((error as { code?: string }).code === 'ER_DUP_ENTRY') {
       return NextResponse.json({ error: 'Ese usuario ya está en uso' }, { status: 409 });
+    }
+    if (esReferenciaInvalida(error)) {
+      return NextResponse.json({ error: 'El barrio o el puesto de votación no existe' }, { status: 400 });
     }
     console.error(error);
     return NextResponse.json({ error: 'Error al guardar tus datos' }, { status: 500 });

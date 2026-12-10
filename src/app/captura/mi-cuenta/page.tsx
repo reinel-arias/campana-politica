@@ -14,11 +14,13 @@ export default function MiCuentaPage() {
   const [success, setSuccess] = useState(false);
   const [formKey, setFormKey] = useState(0);
 
-  useEffect(() => {
+  const cargar = () =>
     fetch('/api/captura/mi-cuenta')
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => { setLider(data); setLoading(false); })
-      .catch(() => setLoading(false));
+      .catch(() => null);
+
+  useEffect(() => {
+    cargar().then((data) => { setLider(data); setLoading(false); });
   }, []);
 
   const handleSubmit = async (data: Record<string, unknown>) => {
@@ -37,9 +39,9 @@ export default function MiCuentaPage() {
       return;
     }
     setSuccess(true);
-    // Vuelve a mostrar los datos guardados; si la clave se dejó vacía, sigue la anterior
-    const guardado = data as unknown as LiderFormData;
-    setLider({ ...guardado, clave: guardado.clave || lider?.clave || '' });
+    // Vuelve a mostrar lo que quedó guardado (incluye comuna y zona, que salen del barrio y el puesto)
+    const guardado = await cargar();
+    if (guardado) setLider(guardado);
     setFormKey((k) => k + 1);
     router.refresh();
   };
