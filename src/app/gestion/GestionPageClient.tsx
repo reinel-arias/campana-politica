@@ -2,16 +2,27 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { GestionResumen, Colaborador } from '@/types';
+import { GestionResumen } from '@/types';
+
+export interface PersonaBuscable { id: number; nombre: string; apellidos: string; cedula: string }
+
+// Textos y ruta que cambian entre Gestión Referidos y Gestión Líderes
+export interface TextosGestion {
+  titulo: string;       // "Gestión Referidos"
+  persona: string;      // "referido" / "líder" (en minúscula, dentro de frases)
+  columna: string;      // encabezado de la tabla: "Referido" / "Líder"
+  ruta: string;         // ruta del detalle: "/gestion" / "/gestion-lideres"
+}
 
 interface Props {
   resumen: GestionResumen[];
-  colaboradores: Pick<Colaborador, 'id' | 'nombre' | 'apellidos' | 'cedula'>[];
+  personas: PersonaBuscable[];
   totalPendientes: number;
   totalVencidas: number;
+  textos: TextosGestion;
 }
 
-export default function GestionPageClient({ resumen, colaboradores, totalPendientes, totalVencidas }: Props) {
+export default function GestionPageClient({ resumen, personas, totalPendientes, totalVencidas, textos }: Props) {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -19,17 +30,17 @@ export default function GestionPageClient({ resumen, colaboradores, totalPendien
   const suggestions = useMemo(() => {
     if (!search.trim()) return [];
     const q = search.toLowerCase();
-    return colaboradores
+    return personas
       .filter(c =>
         c.nombre.toLowerCase().includes(q) ||
         c.apellidos.toLowerCase().includes(q) ||
         c.cedula.includes(q)
       )
       .slice(0, 8);
-  }, [search, colaboradores]);
+  }, [search, personas]);
 
-  function goToColaborador(id: number) {
-    router.push(`/gestion/${id}`);
+  function goToPersona(id: number) {
+    router.push(`${textos.ruta}/${id}`);
   }
 
   function formatDate(iso: string | null) {
@@ -40,12 +51,12 @@ export default function GestionPageClient({ resumen, colaboradores, totalPendien
 
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-slate-800">Gestión de Favores</h1>
+      <h1 className="text-2xl font-bold text-slate-800">{textos.titulo}</h1>
 
       {/* Buscador */}
       <div className="relative">
         <label className="block text-sm font-medium text-slate-700 mb-1">
-          Buscar colaborador para agregar o ver gestiones
+          Buscar {textos.persona} para agregar o ver gestiones
         </label>
         <input
           type="text"
@@ -62,7 +73,7 @@ export default function GestionPageClient({ resumen, colaboradores, totalPendien
               <li key={c.id}>
                 <button
                   type="button"
-                  onMouseDown={() => goToColaborador(c.id)}
+                  onMouseDown={() => goToPersona(c.id)}
                   className="w-full text-left px-4 py-2.5 text-sm hover:bg-blue-50 flex justify-between"
                 >
                   <span className="font-medium">{c.apellidos}, {c.nombre}</span>
@@ -90,14 +101,14 @@ export default function GestionPageClient({ resumen, colaboradores, totalPendien
       {resumen.length === 0 ? (
         <div className="text-center py-12 text-slate-400">
           <p className="text-lg">No hay gestiones registradas todavía.</p>
-          <p className="text-sm mt-1">Usa el buscador de arriba para ir al perfil de un colaborador y agregar la primera gestión.</p>
+          <p className="text-sm mt-1">Usa el buscador de arriba para ir al perfil de un {textos.persona} y agregar la primera gestión.</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-3 font-semibold text-slate-600">Colaborador</th>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600">{textos.columna}</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600">Próxima fecha</th>
                 <th className="text-center px-4 py-3 font-semibold text-slate-600">Total</th>
                 <th className="text-center px-4 py-3 font-semibold text-slate-600">Pendientes</th>
@@ -108,13 +119,13 @@ export default function GestionPageClient({ resumen, colaboradores, totalPendien
             <tbody className="divide-y divide-slate-100">
               {resumen.map(r => (
                 <tr
-                  key={r.colaborador_id}
-                  onClick={() => goToColaborador(r.colaborador_id)}
+                  key={r.persona_id}
+                  onClick={() => goToPersona(r.persona_id)}
                   className="hover:bg-blue-50 cursor-pointer transition-colors"
                 >
                   <td className="px-4 py-3 font-medium text-slate-800">
-                    {r.colaborador_apellidos}, {r.colaborador_nombre}
-                    <span className="block text-xs text-slate-400 font-normal">{r.colaborador_cedula}</span>
+                    {r.apellidos}, {r.nombre}
+                    <span className="block text-xs text-slate-400 font-normal">{r.cedula}</span>
                   </td>
                   <td className="px-4 py-3 text-slate-600">{formatDate(r.proxima_fecha)}</td>
                   <td className="px-4 py-3 text-center text-slate-600">{r.total}</td>

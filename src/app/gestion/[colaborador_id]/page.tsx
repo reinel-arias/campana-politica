@@ -43,5 +43,25 @@ export default async function GestionDetallePage({ params }: { params: { colabor
 
   if (!colaborador) notFound();
 
-  return <GestionClient colaborador={colaborador} initialGestiones={gestiones} />;
+  const lider = `${colaborador.lider_nombre ?? ''} ${colaborador.lider_apellidos ?? ''}`.trim();
+  return (
+    <GestionClient
+      persona={{
+        id: colaborador.id,
+        nombre: colaborador.nombre,
+        apellidos: colaborador.apellidos,
+        cedula: colaborador.cedula,
+        telefono: colaborador.telefono,
+        barrio_nombre: colaborador.barrio_nombre,
+        extra: lider ? { etiqueta: 'Líder', valor: lider } : null,
+      }}
+      initialGestiones={gestiones}
+      config={{
+        api: '/api/gestiones',
+        campoId: 'colaborador_id',
+        persona: 'colaborador',
+        volver: { href: '/gestion', label: 'Gestión Referidos' },
+      }}
+    />
+  );
 }

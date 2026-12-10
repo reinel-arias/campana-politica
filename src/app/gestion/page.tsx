@@ -2,16 +2,16 @@ export const dynamic = 'force-dynamic';
 
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
-import { GestionResumen, Colaborador } from '@/types';
-import GestionPageClient from './GestionPageClient';
+import { GestionResumen } from '@/types';
+import GestionPageClient, { PersonaBuscable } from './GestionPageClient';
 
 async function getResumen(): Promise<GestionResumen[]> {
   const [rows] = await pool.query<RowDataPacket[]>(`
     SELECT
-      c.id AS colaborador_id,
-      c.nombre AS colaborador_nombre,
-      c.apellidos AS colaborador_apellidos,
-      c.cedula AS colaborador_cedula,
+      c.id AS persona_id,
+      c.nombre AS nombre,
+      c.apellidos AS apellidos,
+      c.cedula AS cedula,
       b.nombre AS barrio_nombre,
       COUNT(*) AS total,
       SUM(CASE WHEN g.gestionado = 0 THEN 1 ELSE 0 END) AS pendientes,
@@ -27,11 +27,11 @@ async function getResumen(): Promise<GestionResumen[]> {
   return rows as GestionResumen[];
 }
 
-async function getAllColaboradores(): Promise<Pick<Colaborador, 'id' | 'nombre' | 'apellidos' | 'cedula'>[]> {
+async function getAllColaboradores(): Promise<PersonaBuscable[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT id, nombre, apellidos, cedula FROM colaboradores ORDER BY apellidos, nombre`
   );
-  return rows as Pick<Colaborador, 'id' | 'nombre' | 'apellidos' | 'cedula'>[];
+  return rows as PersonaBuscable[];
 }
 
 export default async function GestionPage() {
@@ -43,9 +43,10 @@ export default async function GestionPage() {
   return (
     <GestionPageClient
       resumen={resumen}
-      colaboradores={colaboradores}
+      personas={colaboradores}
       totalPendientes={totalPendientes}
       totalVencidas={totalVencidas}
+      textos={{ titulo: 'Gestión Referidos', persona: 'colaborador', columna: 'Colaborador', ruta: '/gestion' }}
     />
   );
 }

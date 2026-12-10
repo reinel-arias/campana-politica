@@ -2,11 +2,31 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Colaborador, Gestion } from '@/types';
+import { Gestion } from '@/types';
+
+// Referido o líder del que se muestran las gestiones
+export interface PersonaGestion {
+  id: number;
+  nombre: string;
+  apellidos: string;
+  cedula: string;
+  telefono?: string | null;
+  barrio_nombre?: string | null;
+  extra?: { etiqueta: string; valor: string } | null;  // ej. "Líder: ..." o "Referidos: 3"
+}
+
+// Lo que cambia entre Gestión Referidos y Gestión Líderes
+export interface ConfigGestion {
+  api: string;                              // '/api/gestiones' o '/api/gestiones-lideres'
+  campoId: 'colaborador_id' | 'lider_id';   // campo que se envía al crear
+  persona: string;                          // 'colaborador' / 'líder' (dentro de frases)
+  volver: { href: string; label: string };
+}
 
 interface Props {
-  colaborador: Colaborador;
+  persona: PersonaGestion;
   initialGestiones: Gestion[];
+  config: ConfigGestion;
 }
 
 const today = new Date().toISOString().slice(0, 10);
@@ -30,7 +50,7 @@ function formatDate(iso: string | null): string {
   return `${d}/${m}/${y}`;
 }
 
-export default function GestionClient({ colaborador, initialGestiones }: Props) {
+export default function GestionClient({ persona, initialGestiones, config }: Props) {
   const [gestiones, setGestiones] = useState<Gestion[]>(initialGestiones);
   const [showForm, setShowForm] = useState(false);
   const [descripcion, setDescripcion] = useState('');
@@ -46,7 +66,7 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
 
   async function toggleGestionado(g: Gestion) {
     const newVal = !g.gestionado;
-    const res = await fetch(`/api/gestiones/${g.id}`, {
+    const res = await fetch(`${config.api}/${g.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ gestionado: newVal }),
@@ -62,7 +82,7 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
 
   async function handleDelete(id: number) {
     if (!confirm('¿Eliminar esta gestión?')) return;
-    const res = await fetch(`/api/gestiones/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${config.api}/${id}`, { method: 'DELETE' });
     if (!res.ok) return;
     setGestiones(prev => prev.filter(g => g.id !== id));
   }
@@ -75,10 +95,10 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
     }
     setSaving(true);
     setError('');
-    const res = await fetch('/api/gestiones', {
+    const res = await fetch(config.api, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ colaborador_id: colaborador.id, descripcion: descripcion.trim(), delegado_a: delegadoA.trim() || null, fecha_limite: fechaLimite }),
+      body: JSON.stringify({ [config.campoId]: persona.id, descripcion: descripcion.trim(), delegado_a: delegadoA.trim() || null, fecha_limite: fechaLimite }),
     });
     if (!res.ok) {
       setError('Error al guardar. Intente de nuevo.');
@@ -88,7 +108,7 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
     const { id } = await res.json();
     const nueva: Gestion = {
       id,
-      colaborador_id: colaborador.id,
+      [config.campoId]: persona.id,
       descripcion: descripcion.trim(),
       delegado_a: delegadoA.trim() || null,
       fecha_limite: fechaLimite,
@@ -106,21 +126,21 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/gestion" className="text-blue-600 hover:underline text-sm">← Gestión</Link>
+        <Link href={config.volver.href} className="text-blue-600 hover:underline text-sm">← {config.volver.label}</Link>
       </div>
 
-      {/* Tarjeta del colaborador */}
+      {/* Tarjeta de la persona */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
         <h2 className="text-xl font-bold text-slate-800">
-          {colaborador.apellidos}, {colaborador.nombre}
+          {persona.apellidos}, {persona.nombre}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm text-slate-600">
-          <div><span className="font-medium">Cédula:</span> {colaborador.cedula}</div>
-          <div><span className="font-medium">Teléfono:</span> {colaborador.telefono || '—'}</div>
-          <div><span className="font-medium">Barrio:</span> {colaborador.barrio_nombre ?? '—'}</div>
-          {colaborador.lider_nombre && (
+          <div><span className="font-medium">Cédula:</span> {persona.cedula}</div>
+          <div><span className="font-medium">Teléfono:</span> {persona.telefono || '—'}</div>
+          <div><span className="font-medium">Barrio:</span> {persona.barrio_nombre ?? '—'}</div>
+          {persona.extra && (
             <div className="col-span-2 sm:col-span-3">
-              <span className="font-medium">Líder:</span> {colaborador.lider_nombre} {colaborador.lider_apellidos}
+              <span className="font-medium">{persona.extra.etiqueta}:</span> {persona.extra.valor}
             </div>
           )}
         </div>
@@ -201,7 +221,7 @@ export default function GestionClient({ colaborador, initialGestiones }: Props) 
       {/* Lista de gestiones */}
       {gestiones.length === 0 ? (
         <div className="text-center py-10 text-slate-400">
-          <p>No hay gestiones registradas para este colaborador.</p>
+          <p>No hay gestiones registradas para este {config.persona}.</p>
         </div>
       ) : (
         <div className="space-y-2">

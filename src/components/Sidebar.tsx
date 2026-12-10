@@ -11,7 +11,8 @@ const navItems: NavItem[] = [
   { href: '/colaboradores',  label: 'Colaboradores',  icon: '⊹' },
   { href: '/barrios',        label: 'Barrios',        icon: '⌖' },
   { href: '/zonas',          label: 'Zonas',          icon: '◉' },
-  { href: '/gestion',        label: 'Gestión',        icon: '✓' },
+  { href: '/gestion-lideres', label: 'Gestión Líderes',   icon: '✓' },
+  { href: '/gestion',        label: 'Gestión Referidos', icon: '✓' },
 ];
 
 interface Props {

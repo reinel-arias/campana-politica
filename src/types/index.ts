@@ -90,9 +90,11 @@ export interface LiderFormData {
   initial_zona_id?: number | null;
 }
 
+// Gestión de un referido (colaborador_id) o de un líder (lider_id)
 export interface Gestion {
   id: number;
-  colaborador_id: number;
+  colaborador_id?: number;
+  lider_id?: number;
   descripcion: string;
   delegado_a: string | null;
   fecha_limite: string;       // YYYY-MM-DD
@@ -101,11 +103,12 @@ export interface Gestion {
   creado_en?: string;
 }
 
+// Resumen por persona (referido o líder) en las pantallas de gestión
 export interface GestionResumen {
-  colaborador_id: number;
-  colaborador_nombre: string;
-  colaborador_apellidos: string;
-  colaborador_cedula: string;
+  persona_id: number;
+  nombre: string;
+  apellidos: string;
+  cedula: string;
   barrio_nombre: string | null;
   total: number;
   pendientes: number;
