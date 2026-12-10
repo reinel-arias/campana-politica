@@ -6,6 +6,13 @@ import { useRouter } from 'next/navigation';
 import { Ciudad, Lider } from '@/types';
 import Paginacion, { usePaginacion } from '@/components/Paginacion';
 
+// Edad cumplida hoy, a partir de año, mes y día
+function edad(a: number, m: number, d: number) {
+  const hoy = new Date();
+  const cumplio = hoy.getMonth() + 1 > m || (hoy.getMonth() + 1 === m && hoy.getDate() >= d);
+  return hoy.getFullYear() - a - (cumplio ? 0 : 1);
+}
+
 export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
   lideres: Lider[]; ciudades: Ciudad[]; porPaginaInicial: number;
 }) {
@@ -56,6 +63,66 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
     router.push(`/lideres/email?ids=${ids}`);
   };
 
+  // Exporta lo filtrado (todas las páginas). La clave no se exporta.
+  const handleExportar = async () => {
+    const ExcelJS = (await import('exceljs')).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Líderes');
+
+    ws.columns = [
+      { header: 'Cédula',           key: 'cedula',    width: 15 },
+      { header: 'Nombres',          key: 'nombre',    width: 20 },
+      { header: 'Apellidos',        key: 'apellidos', width: 22 },
+      { header: 'Sexo',             key: 'sexo',      width: 11 },
+      { header: 'Fecha Nacimiento', key: 'fecha',     width: 17 },
+      { header: 'Edad',             key: 'edad',      width: 7 },
+      { header: 'Teléfono',         key: 'telefono',  width: 14 },
+      { header: 'Email',            key: 'email',     width: 28 },
+      { header: 'Dirección',        key: 'direccion', width: 30 },
+      { header: 'Ciudad',           key: 'ciudad',    width: 16 },
+      { header: 'Comuna',           key: 'comuna',    width: 20 },
+      { header: 'Barrio',           key: 'barrio',    width: 24 },
+      { header: 'Zona',             key: 'zona',      width: 9 },
+      { header: 'Puesto Votación',  key: 'puesto',    width: 32 },
+      { header: 'Usuario portal',   key: 'usuario',   width: 18 },
+      { header: 'Colaboradores',    key: 'total',     width: 14 },
+    ];
+
+    filtrados.forEach((l) => {
+      // fecha_nacimiento llega como texto AAAA-MM-DD
+      const [a, m, d] = (l.fecha_nacimiento ?? '').split('-');
+      ws.addRow({
+        cedula:    l.cedula,
+        nombre:    l.nombre,
+        apellidos: l.apellidos,
+        sexo:      l.sexo === 'M' ? 'Masculino' : l.sexo === 'F' ? 'Femenino' : '',
+        fecha:     d ? `${d}/${m}/${a}` : '',
+        edad:      d ? edad(Number(a), Number(m), Number(d)) : '',
+        telefono:  l.telefono ?? '',
+        email:     l.email ?? '',
+        direccion: l.direccion ?? '',
+        ciudad:    (l.ciudad_id && nombreCiudad.get(l.ciudad_id)) || '',
+        comuna:    l.comuna_nombre ?? '',
+        barrio:    l.barrio_nombre ?? '',
+        zona:      l.zona_codigo ? `Zona ${l.zona_codigo}` : '',
+        puesto:    l.puesto_nombre ?? '',
+        usuario:   l.usuario ?? '',
+        total:     Number(l.total_colaboradores ?? 0),
+      });
+    });
+    ws.getRow(1).font = { bold: true };
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `lideres_${new Date().toISOString().split('T')[0]}.xlsx`;
+    enlace.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleDelete = async (e: React.MouseEvent, lider: Lider) => {
     e.stopPropagation();
     if (!confirm(`¿Eliminar al líder "${lider.nombre} ${lider.apellidos}"? Esta acción no se puede deshacer.`)) return;
@@ -92,6 +159,16 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
             <option key={c.id} value={String(c.id)}>{c.nombre}</option>
           ))}
         </select>
+        <button
+          onClick={handleExportar}
+          disabled={filtrados.length === 0}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 text-white text-xs font-medium rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Exportar Excel
+        </button>
         {selected.size > 0 && (
           <button
             onClick={handleEmail}

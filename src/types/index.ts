@@ -33,6 +33,10 @@ export interface Lider {
   puesto_votacion_id?: number | null;
   initial_comuna_id?: number | null;  // comuna del barrio (solo lectura)
   initial_zona_id?: number | null;    // zona del puesto (solo lectura)
+  comuna_nombre?: string | null;      // descripciones (lista de líderes)
+  barrio_nombre?: string | null;
+  zona_codigo?: string | null;
+  puesto_nombre?: string | null;
   creado_en?: string;
   total_colaboradores?: number;
 }

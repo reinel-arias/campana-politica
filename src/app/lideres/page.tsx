@@ -13,11 +13,18 @@ async function getCiudades(): Promise<Ciudad[]> {
 }
 
 async function getLideres(): Promise<Lider[]> {
+  // Incluye las descripciones de ubicación para la lista y la exportación a Excel
   const [rows] = await pool.query<RowDataPacket[]>(`
-    SELECT l.*, COUNT(c.id) AS total_colaboradores
+    SELECT l.*,
+      DATE_FORMAT(l.fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
+      co.nombre AS comuna_nombre, b.nombre AS barrio_nombre,
+      z.codigo AS zona_codigo, p.nombre AS puesto_nombre,
+      (SELECT COUNT(*) FROM colaboradores c WHERE c.lider_cedula = l.cedula) AS total_colaboradores
     FROM lideres l
-    LEFT JOIN colaboradores c ON c.lider_cedula = l.cedula
-    GROUP BY l.id
+    LEFT JOIN barrios b ON b.id = l.barrio_id
+    LEFT JOIN comunas co ON co.id = b.comuna_id
+    LEFT JOIN puestos_votacion p ON p.id = l.puesto_votacion_id
+    LEFT JOIN zonas z ON z.id = p.zona_id
     ORDER BY l.nombre, l.apellidos
   `);
   return rows as Lider[];
