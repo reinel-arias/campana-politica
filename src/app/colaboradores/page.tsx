@@ -107,14 +107,14 @@ export default async function ColaboradoresPage({
     <div className="p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Colaboradores</h1>
-          <p className="text-slate-500 text-sm mt-1">{colaboradores.length} colaboradores encontrados</p>
+          <h1 className="text-2xl font-bold text-slate-900">Referidos</h1>
+          <p className="text-slate-500 text-sm mt-1">{colaboradores.length} referidos encontrados</p>
         </div>
         <Link
           href="/colaboradores/nuevo"
           className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
         >
-          + Nuevo Colaborador
+          + Nuevo Referido
         </Link>
       </div>
 

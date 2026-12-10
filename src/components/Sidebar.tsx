@@ -8,7 +8,7 @@ export interface NavItem { href: string; label: string; icon: string }
 const navItems: NavItem[] = [
   { href: '/',               label: 'Dashboard',     icon: '⊞' },
   { href: '/lideres',        label: 'Líderes',        icon: '★' },
-  { href: '/colaboradores',  label: 'Colaboradores',  icon: '⊹' },
+  { href: '/colaboradores',  label: 'Referidos',      icon: '⊹' },
   { href: '/barrios',        label: 'Barrios',        icon: '⌖' },
   { href: '/zonas',          label: 'Zonas',          icon: '◉' },
   { href: '/gestion-lideres', label: 'Gestión Líderes',   icon: '✓' },
@@ -21,7 +21,7 @@ interface Props {
   subtitulo?: string;
 }
 
-export default function Sidebar({ onLinkClick, items = navItems, subtitulo = 'Gestión de Colaboradores' }: Props) {
+export default function Sidebar({ onLinkClick, items = navItems, subtitulo = 'Gestión de Referidos' }: Props) {
   const pathname = usePathname();
   // Activa la opción de ruta más larga que coincida ("/" solo en la raíz)
   const activo = items

@@ -220,7 +220,7 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
   const handleExportar = async () => {
     const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Colaboradores');
+    const ws = wb.addWorksheet('Referidos');
     const siNo = (v: boolean) => (v ? 'Sí' : 'No');
 
     ws.columns = [
@@ -268,18 +268,18 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
     }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `colaboradores_${new Date().toISOString().split('T')[0]}.xlsx`;
+    a.download = `referidos_${new Date().toISOString().split('T')[0]}.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleDelete = async (id: number, nombre: string) => {
-    if (!confirm(`¿Eliminar al colaborador "${nombre}"?`)) return;
+    if (!confirm(`¿Eliminar al referido "${nombre}"?`)) return;
     setDeleting(id);
     const res = await fetch(`/api/colaboradores/${id}`, { method: 'DELETE' });
     setDeleting(null);
     if (res.ok) router.refresh();
-    else alert('No se pudo eliminar el colaborador');
+    else alert('No se pudo eliminar el referido');
   };
 
   return (
@@ -418,15 +418,15 @@ export default function ColaboradoresClient({ colaboradores, lideres, comunas, b
       {/* Conteo */}
       {habFiltros.size > 0 && (
         <p className="text-xs text-slate-500 mb-3">
-          Mostrando {filtrados.length} de {colaboradores.length} colaboradores con todas las habilidades seleccionadas
+          Mostrando {filtrados.length} de {colaboradores.length} referidos con todas las habilidades seleccionadas
         </p>
       )}
 
       {filtrados.length === 0 ? (
         <div className="text-center py-16 text-slate-400">
-          <p className="text-lg mb-2">No hay colaboradores con los filtros aplicados</p>
+          <p className="text-lg mb-2">No hay referidos con los filtros aplicados</p>
           <Link href="/colaboradores/nuevo" className="text-blue-600 hover:underline text-sm">
-            Agregar colaborador
+            Agregar referido
           </Link>
         </div>
       ) : (
