@@ -43,7 +43,7 @@ export default function NuevoColaboradorPage() {
       }),
     });
     const result = await res.json();
-    if (!res.ok) { setError(result.error || 'Error al crear colaborador'); return; }
+    if (!res.ok) { setError(result.error || 'Error al crear referido'); return; }
     router.push(`/colaboradores/${result.id}`);
     router.refresh();
   };
@@ -52,9 +52,9 @@ export default function NuevoColaboradorPage() {
     <div className="p-6 lg:p-8 max-w-2xl mx-auto">
       <div className="mb-6">
         <Link href="/colaboradores" className="text-sm text-slate-400 hover:text-slate-600">
-          ← Volver a Colaboradores
+          ← Volver a Referidos
         </Link>
-        <h1 className="text-2xl font-bold text-slate-900 mt-3">Nuevo Colaborador</h1>
+        <h1 className="text-2xl font-bold text-slate-900 mt-3">Nuevo Referido</h1>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 p-6">

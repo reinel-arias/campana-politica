@@ -61,13 +61,13 @@ export default function CapturaEditarClient({
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <h2 className="text-base font-semibold text-slate-800 mb-5">Datos del Colaborador</h2>
+          <h2 className="text-base font-semibold text-slate-800 mb-5">Datos del Referido</h2>
           {error && (
             <div className="mb-5 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">{error}</div>
           )}
           {success && (
             <div className="mb-5 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
-              Colaborador actualizado correctamente
+              Referido actualizado correctamente
             </div>
           )}
           <ColaboradorForm

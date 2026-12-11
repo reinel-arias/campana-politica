@@ -27,12 +27,12 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
   const [deleting, setDeleting] = useState<number | null>(null);
 
   const handleDelete = async (id: number, nombre: string) => {
-    if (!confirm(`¿Eliminar al colaborador "${nombre}"?`)) return;
+    if (!confirm(`¿Eliminar al referido "${nombre}"?`)) return;
     setDeleting(id);
     const res = await fetch(`/api/colaboradores/${id}`, { method: 'DELETE' });
     setDeleting(null);
     if (res.ok) router.refresh();
-    else alert('No se pudo eliminar el colaborador');
+    else alert('No se pudo eliminar el referido');
   };
 
   return (
@@ -41,19 +41,19 @@ export default function CapturaListaClient({ nombreLider, colaboradores }: Props
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Referidos</h2>
-            <p className="text-slate-500 text-sm mt-1">de {nombreLider} · {colaboradores.length} colaboradores</p>
+            <p className="text-slate-500 text-sm mt-1">de {nombreLider} · {colaboradores.length} referidos</p>
           </div>
           <Link
             href="/captura/nuevo"
             className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
           >
-            + Agregar colaborador
+            + Agregar referido
           </Link>
         </div>
 
         {colaboradores.length === 0 ? (
           <div className="text-center py-16 text-slate-400 bg-white rounded-xl border border-slate-200">
-            <p className="text-lg mb-2">Aún no tienes colaboradores registrados</p>
+            <p className="text-lg mb-2">Aún no tienes referidos registrados</p>
             <Link href="/captura/nuevo" className="text-blue-600 hover:underline text-sm">
               Agregar el primero
             </Link>

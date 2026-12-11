@@ -46,7 +46,7 @@ export default async function GestionPage() {
       personas={colaboradores}
       totalPendientes={totalPendientes}
       totalVencidas={totalVencidas}
-      textos={{ titulo: 'Gestión Referidos', persona: 'colaborador', columna: 'Colaborador', ruta: '/gestion' }}
+      textos={{ titulo: 'Gestión Referidos', persona: 'referido', columna: 'Referido', ruta: '/gestion' }}
     />
   );
 }

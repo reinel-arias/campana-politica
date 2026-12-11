@@ -59,7 +59,7 @@ export default async function GestionDetallePage({ params }: { params: { colabor
       config={{
         api: '/api/gestiones',
         campoId: 'colaborador_id',
-        persona: 'colaborador',
+        persona: 'referido',
         volver: { href: '/gestion', label: 'Gestión Referidos' },
       }}
     />

@@ -77,7 +77,7 @@ export default function SmsComposeClient({ recipients }: { recipients: Recipient
     <div className="p-6 max-w-3xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
         <Link href="/colaboradores" className="text-blue-600 hover:underline text-sm">
-          ← Colaboradores
+          ← Referidos
         </Link>
       </div>
 
@@ -117,7 +117,7 @@ export default function SmsComposeClient({ recipients }: { recipients: Recipient
         <div className="space-y-2">
           {result.sent > 0 && (
             <div className="p-4 bg-green-50 border border-green-200 rounded-xl text-sm text-green-800">
-              ✓ Enviado correctamente a <strong>{result.sent}</strong> colaboradores
+              ✓ Enviado correctamente a <strong>{result.sent}</strong> referidos
             </div>
           )}
           {result.failures && result.failures.length > 0 && (
@@ -155,7 +155,7 @@ export default function SmsComposeClient({ recipients }: { recipients: Recipient
       {/* Formulario */}
       {withPhone.length === 0 ? (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-700">
-          Ninguno de los colaboradores seleccionados tiene teléfono registrado.
+          Ninguno de los referidos seleccionados tiene teléfono registrado.
         </div>
       ) : (
         <form onSubmit={handleSend} className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
@@ -181,7 +181,7 @@ export default function SmsComposeClient({ recipients }: { recipients: Recipient
               disabled={sending || !body.trim()}
               className="px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {sending ? 'Enviando...' : `Enviar a ${withPhone.length} colaboradores`}
+              {sending ? 'Enviando...' : `Enviar a ${withPhone.length} referidos`}
             </button>
             <Link
               href="/colaboradores"

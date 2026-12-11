@@ -78,7 +78,7 @@ export default function EditarColaboradorPage() {
   if (!colaborador || (colaborador as unknown as { error?: string }).error) {
     return (
       <div className="p-6 lg:p-8 max-w-3xl mx-auto">
-        <p className="text-red-600">Colaborador no encontrado</p>
+        <p className="text-red-600">Referido no encontrado</p>
         <Link href="/colaboradores" className="text-blue-600 text-sm mt-2 inline-block hover:underline">← Volver</Link>
       </div>
     );
@@ -115,7 +115,7 @@ export default function EditarColaboradorPage() {
     <div className="p-6 lg:p-8 max-w-3xl mx-auto">
       <div className="mb-6">
         <Link href="/colaboradores" className="text-sm text-slate-400 hover:text-slate-600">
-          ← Volver a Colaboradores
+          ← Volver a Referidos
         </Link>
         <h1 className="text-2xl font-bold text-slate-900 mt-3">
           {colaborador.apellidos}, {colaborador.nombre}
@@ -131,7 +131,7 @@ export default function EditarColaboradorPage() {
           )}
           {success && (
             <div className="mb-5 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
-              Colaborador actualizado correctamente
+              Referido actualizado correctamente
             </div>
           )}
           <ColaboradorForm

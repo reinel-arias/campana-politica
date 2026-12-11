@@ -74,7 +74,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
     );
     if ((colRows[0] as { total: number }).total > 0) {
       return NextResponse.json(
-        { error: 'No se puede eliminar: el líder tiene colaboradores asignados' },
+        { error: 'No se puede eliminar: el líder tiene referidos asignados' },
         { status: 409 }
       );
     }

@@ -21,12 +21,12 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
     `, [params.id]);
 
     if (rows.length === 0) {
-      return NextResponse.json({ error: 'Colaborador no encontrado' }, { status: 404 });
+      return NextResponse.json({ error: 'Referido no encontrado' }, { status: 404 });
     }
     return NextResponse.json(rows[0]);
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: 'Error al obtener colaborador' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al obtener referido' }, { status: 500 });
   }
 }
 
@@ -52,7 +52,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     if (result.affectedRows === 0) {
       await conn.rollback();
-      return NextResponse.json({ error: 'Colaborador no encontrado' }, { status: 404 });
+      return NextResponse.json({ error: 'Referido no encontrado' }, { status: 404 });
     }
 
     if (habilidades) {
@@ -72,10 +72,10 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     await conn.rollback();
     const mysqlError = error as { code?: string };
     if (mysqlError.code === 'ER_DUP_ENTRY') {
-      return NextResponse.json({ error: 'Ya existe un colaborador con esa cédula' }, { status: 409 });
+      return NextResponse.json({ error: 'Ya existe un referido con esa cédula' }, { status: 409 });
     }
     console.error(error);
-    return NextResponse.json({ error: 'Error al actualizar colaborador' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al actualizar referido' }, { status: 500 });
   } finally {
     conn.release();
   }
@@ -85,11 +85,11 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
   try {
     const [result] = await pool.query<ResultSetHeader>('DELETE FROM colaboradores WHERE id = ?', [params.id]);
     if (result.affectedRows === 0) {
-      return NextResponse.json({ error: 'Colaborador no encontrado' }, { status: 404 });
+      return NextResponse.json({ error: 'Referido no encontrado' }, { status: 404 });
     }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: 'Error al eliminar colaborador' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al eliminar referido' }, { status: 500 });
   }
 }

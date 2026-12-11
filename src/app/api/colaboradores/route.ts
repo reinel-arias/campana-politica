@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(rows);
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: 'Error al obtener colaboradores' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al obtener referidos' }, { status: 500 });
   }
 }
 
@@ -76,13 +76,13 @@ export async function POST(req: NextRequest) {
     await conn.rollback();
     const mysqlError = error as { code?: string };
     if (mysqlError.code === 'ER_DUP_ENTRY') {
-      return NextResponse.json({ error: 'Ya existe un colaborador con esa cédula' }, { status: 409 });
+      return NextResponse.json({ error: 'Ya existe un referido con esa cédula' }, { status: 409 });
     }
     if (mysqlError.code === 'ER_NO_REFERENCED_ROW_2') {
       return NextResponse.json({ error: 'El líder seleccionado no existe' }, { status: 400 });
     }
     console.error(error);
-    return NextResponse.json({ error: 'Error al crear colaborador' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al crear referido' }, { status: 500 });
   } finally {
     conn.release();
   }

@@ -94,7 +94,7 @@ export default function LideresTable({ lideres, comunas, barrios, puestos, porPa
       { header: 'Zona',             key: 'zona',      width: 9 },
       { header: 'Puesto Votación',  key: 'puesto',    width: 32 },
       { header: 'Usuario portal',   key: 'usuario',   width: 18 },
-      { header: 'Colaboradores',    key: 'total',     width: 14 },
+      { header: 'Referidos',        key: 'total',     width: 14 },
     ];
 
     filtrados.forEach((l) => {
@@ -209,7 +209,7 @@ export default function LideresTable({ lideres, comunas, barrios, puestos, porPa
               <th className="text-left px-5 py-3 text-slate-600 font-semibold">Cédula</th>
               <th className="text-left px-5 py-3 text-slate-600 font-semibold">Nombre</th>
               <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden sm:table-cell">Teléfono</th>
-              <th className="text-center px-5 py-3 text-slate-600 font-semibold">Colaboradores</th>
+              <th className="text-center px-5 py-3 text-slate-600 font-semibold">Referidos</th>
               <th className="px-5 py-3"></th>
             </tr>
           </thead>

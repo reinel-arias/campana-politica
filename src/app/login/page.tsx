@@ -36,7 +36,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-white">Campaña Política</h1>
-          <p className="text-slate-400 text-sm mt-1">Gestión de Colaboradores</p>
+          <p className="text-slate-400 text-sm mt-1">Gestión de Referidos</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl p-8">

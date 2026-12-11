@@ -57,7 +57,7 @@ export default function CapturaClient({ comunas, zonas, liderCedula }: Props) {
 
     const result = await res.json();
     if (!res.ok) {
-      setError(result.error || 'Error al guardar el colaborador');
+      setError(result.error || 'Error al guardar el referido');
       return;
     }
 
@@ -90,7 +90,7 @@ export default function CapturaClient({ comunas, zonas, liderCedula }: Props) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
             <div>
-              <p className="text-green-800 font-medium text-sm">Colaborador guardado correctamente</p>
+              <p className="text-green-800 font-medium text-sm">Referido guardado correctamente</p>
               <p className="text-green-600 text-xs mt-0.5">El formulario está listo para el siguiente registro.</p>
             </div>
           </div>
@@ -105,7 +105,7 @@ export default function CapturaClient({ comunas, zonas, liderCedula }: Props) {
 
         {/* Datos personales */}
         <div className="bg-white rounded-xl border border-slate-200 p-6">
-          <h2 className="text-base font-semibold text-slate-800 mb-5">Datos del Colaborador</h2>
+          <h2 className="text-base font-semibold text-slate-800 mb-5">Datos del Referido</h2>
           <ColaboradorForm
             key={formKey}
             lideres={[]}
@@ -141,7 +141,7 @@ export default function CapturaClient({ comunas, zonas, liderCedula }: Props) {
             ))}
           </div>
           <p className="text-xs text-slate-400 mt-3">
-            Las habilidades se guardan automáticamente al hacer clic en <strong>Guardar Colaborador</strong>.
+            Las habilidades se guardan automáticamente al hacer clic en <strong>Guardar Referido</strong>.
           </p>
         </div>
       </div>

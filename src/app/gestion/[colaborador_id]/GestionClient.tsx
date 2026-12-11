@@ -19,7 +19,7 @@ export interface PersonaGestion {
 export interface ConfigGestion {
   api: string;                              // '/api/gestiones' o '/api/gestiones-lideres'
   campoId: 'colaborador_id' | 'lider_id';   // campo que se envía al crear
-  persona: string;                          // 'colaborador' / 'líder' (dentro de frases)
+  persona: string;                          // 'referido' / 'líder' (dentro de frases)
   volver: { href: string; label: string };
 }
 

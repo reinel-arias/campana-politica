@@ -6,8 +6,8 @@ import AppShell from '@/components/AppShell';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Campaña Política — Colaboradores',
-  description: 'Sistema de gestión de líderes y colaboradores',
+  title: 'Campaña Política — Referidos',
+  description: 'Sistema de gestión de líderes y referidos',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
