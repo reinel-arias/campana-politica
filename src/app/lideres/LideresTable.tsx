@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lider } from '@/types';
+import { Barrio, Comuna, Lider, PuestoVotacion } from '@/types';
 import Paginacion, { usePaginacion } from '@/components/Paginacion';
+import SearchableSelect from '@/components/SearchableSelect';
 
 // Edad cumplida hoy, a partir de año, mes y día
 function edad(a: number, m: number, d: number) {
@@ -13,19 +14,31 @@ function edad(a: number, m: number, d: number) {
   return hoy.getFullYear() - a - (cumplio ? 0 : 1);
 }
 
-export default function LideresTable({ lideres, porPaginaInicial }: {
-  lideres: Lider[]; porPaginaInicial: number;
+export default function LideresTable({ lideres, comunas, barrios, puestos, porPaginaInicial }: {
+  lideres: Lider[]; comunas: Comuna[]; barrios: Barrio[]; puestos: PuestoVotacion[]; porPaginaInicial: number;
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [query, setQuery] = useState('');
+  const [comunaId, setComunaId] = useState('');
+  const [barrioId, setBarrioId] = useState('');
+  const [puestoId, setPuestoId] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
   const q = query.trim().toLowerCase();
 
   const filtrados = lideres.filter(l =>
-    !q || `${l.nombre} ${l.apellidos}`.toLowerCase().includes(q) || l.cedula.toLowerCase().includes(q)
+    (!q || `${l.nombre} ${l.apellidos}`.toLowerCase().includes(q) || l.cedula.toLowerCase().includes(q)) &&
+    (!comunaId || String(l.initial_comuna_id ?? '') === comunaId) &&
+    (!barrioId || String(l.barrio_id ?? '') === barrioId) &&
+    (!puestoId || String(l.puesto_votacion_id ?? '') === puestoId)
   );
+
+  // Barrios de la comuna elegida (todos si no hay comuna)
+  const barriosDeFiltro = comunaId ? barrios.filter(b => String(b.comuna_id) === comunaId) : barrios;
+  // Cada filtro nuevo vuelve a la página 1; al cambiar la comuna se limpia el barrio
+  const filtrar = (set: (v: string) => void) => (v: string) => { set(v); paginacion.setPagina(1); };
+  const filtrarComuna = (v: string) => { setComunaId(v); setBarrioId(''); paginacion.setPagina(1); };
 
   const { visibles, ...paginacion } = usePaginacion(filtrados, porPaginaInicial);
 
@@ -165,6 +178,20 @@ export default function LideresTable({ lideres, porPaginaInicial }: {
             Email ({selected.size})
           </button>
         )}
+      </div>
+      <div className="flex items-center gap-x-5 gap-y-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Comuna</label>
+          <SearchableSelect items={comunas} value={comunaId} onChange={filtrarComuna} placeholder="Todas las comunas..." minWidth="170px" />
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Barrio</label>
+          <SearchableSelect items={barriosDeFiltro} value={barrioId} onChange={filtrar(setBarrioId)} placeholder="Todos los barrios..." minWidth="180px" />
+        </div>
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide whitespace-nowrap">Puesto</label>
+          <SearchableSelect items={puestos} value={puestoId} onChange={filtrar(setPuestoId)} placeholder="Todos los puestos..." minWidth="220px" />
+        </div>
       </div>
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <table className="w-full text-sm">

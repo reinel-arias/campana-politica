@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
-import { Lider } from '@/types';
+import { Barrio, Comuna, Lider, PuestoVotacion } from '@/types';
 import { getRegistrosPorPagina } from '@/lib/paginacion';
 import LideresTable from './LideresTable';
 
@@ -12,7 +12,7 @@ async function getLideres(): Promise<Lider[]> {
   const [rows] = await pool.query<RowDataPacket[]>(`
     SELECT l.*,
       DATE_FORMAT(l.fecha_nacimiento, '%Y-%m-%d') AS fecha_nacimiento,
-      co.nombre AS comuna_nombre, b.nombre AS barrio_nombre,
+      b.comuna_id AS initial_comuna_id, co.nombre AS comuna_nombre, b.nombre AS barrio_nombre,
       z.codigo AS zona_codigo, p.nombre AS puesto_nombre,
       (SELECT COUNT(*) FROM colaboradores c WHERE c.lider_cedula = l.cedula) AS total_colaboradores
     FROM lideres l
@@ -25,12 +25,23 @@ async function getLideres(): Promise<Lider[]> {
   return rows as Lider[];
 }
 
+// Opciones de los filtros (las mismas de la lista de Referidos)
+async function getCatalogos() {
+  const [[comunas], [barrios], [puestos]] = await Promise.all([
+    pool.query<RowDataPacket[]>('SELECT id, nombre FROM comunas ORDER BY nombre'),
+    pool.query<RowDataPacket[]>('SELECT id, nombre, comuna_id FROM barrios ORDER BY nombre'),
+    pool.query<RowDataPacket[]>('SELECT id, zona_id, codigo, nombre FROM puestos_votacion ORDER BY nombre'),
+  ]);
+  return { comunas: comunas as Comuna[], barrios: barrios as Barrio[], puestos: puestos as PuestoVotacion[] };
+}
+
 export default async function LideresPage() {
   let lideres: Lider[] = [];
+  let catalogos: Awaited<ReturnType<typeof getCatalogos>> = { comunas: [], barrios: [], puestos: [] };
   let dbError = false;
 
   try {
-    lideres = await getLideres();
+    [lideres, catalogos] = await Promise.all([getLideres(), getCatalogos()]);
   } catch {
     dbError = true;
   }
@@ -64,7 +75,7 @@ export default async function LideresPage() {
           </Link>
         </div>
       ) : (
-        <LideresTable lideres={lideres} porPaginaInicial={getRegistrosPorPagina()} />
+        <LideresTable lideres={lideres} {...catalogos} porPaginaInicial={getRegistrosPorPagina()} />
       )}
     </div>
   );
