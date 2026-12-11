@@ -22,18 +22,18 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave } = body;
+    const { cedula, nombre, apellidos, sexo, direccion, telefono, email, usuario, clave } = body;
 
     if (!cedula || !nombre || !apellidos) {
       return NextResponse.json({ error: 'Cédula, nombre y apellidos son requeridos' }, { status: 400 });
     }
 
     const [result] = await pool.query<ResultSetHeader>(
-      `INSERT INTO lideres (cedula, nombre, apellidos, sexo, ciudad_id, direccion, telefono, email, usuario, clave, ${LIDER_EXTRA_CAMPOS.join(', ')})
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO lideres (cedula, nombre, apellidos, sexo, direccion, telefono, email, usuario, clave, ${LIDER_EXTRA_CAMPOS.join(', ')})
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         cedula.trim(), nombre.trim(), apellidos.trim(),
-        sexo || null, ciudad_id || null,
+        sexo || null,
         (direccion || '').trim(), (telefono || '').trim(),
         email?.trim() || null, usuario?.trim() || null, clave?.trim() || null,
         ...liderExtraValores(body),

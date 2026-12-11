@@ -3,14 +3,9 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import pool from '@/lib/db';
 import { RowDataPacket } from 'mysql2';
-import { Ciudad, Lider } from '@/types';
+import { Lider } from '@/types';
 import { getRegistrosPorPagina } from '@/lib/paginacion';
 import LideresTable from './LideresTable';
-
-async function getCiudades(): Promise<Ciudad[]> {
-  const [rows] = await pool.query<RowDataPacket[]>('SELECT id, nombre FROM ciudades ORDER BY nombre');
-  return rows as Ciudad[];
-}
 
 async function getLideres(): Promise<Lider[]> {
   // Incluye las descripciones de ubicación para la lista y la exportación a Excel
@@ -32,11 +27,10 @@ async function getLideres(): Promise<Lider[]> {
 
 export default async function LideresPage() {
   let lideres: Lider[] = [];
-  let ciudades: Ciudad[] = [];
   let dbError = false;
 
   try {
-    [lideres, ciudades] = await Promise.all([getLideres(), getCiudades()]);
+    lideres = await getLideres();
   } catch {
     dbError = true;
   }
@@ -70,7 +64,7 @@ export default async function LideresPage() {
           </Link>
         </div>
       ) : (
-        <LideresTable lideres={lideres} ciudades={ciudades} porPaginaInicial={getRegistrosPorPagina()} />
+        <LideresTable lideres={lideres} porPaginaInicial={getRegistrosPorPagina()} />
       )}
     </div>
   );

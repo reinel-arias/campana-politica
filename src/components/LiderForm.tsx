@@ -7,7 +7,7 @@ import { z } from 'zod';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { es } from 'date-fns/locale';
-import { Ciudad, Comuna, Barrio, Zona, PuestoVotacion, LiderFormData } from '@/types';
+import { Comuna, Barrio, Zona, PuestoVotacion, LiderFormData } from '@/types';
 
 registerLocale('es', es);
 
@@ -26,7 +26,6 @@ const schema = z.object({
   nombre:    z.string().min(2, 'Mínimo 2 caracteres').max(100),
   apellidos: z.string().min(2, 'Mínimo 2 caracteres').max(100),
   sexo:      z.enum(['M', 'F'], { message: 'Selecciona el sexo' }),
-  ciudad_id: z.string(),
   direccion: z.string().max(255),
   telefono:  z.string().max(20),
   email:     z.union([z.string().email('Email inválido'), z.literal('')]),
@@ -45,8 +44,7 @@ const schemaCuenta = schema.extend({
 });
 
 type FormValues = z.infer<typeof schema>;
-type SubmitValues = Omit<FormValues, 'ciudad_id' | 'barrio_id' | 'puesto_votacion_id'> & {
-  ciudad_id: number | null;
+type SubmitValues = Omit<FormValues, 'barrio_id' | 'puesto_votacion_id'> & {
   barrio_id: number | null;
   puesto_votacion_id: number | null;
 };
@@ -61,7 +59,6 @@ interface Props {
 
 export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuenta }: Props) {
   const [showClave, setShowClave] = useState(false);
-  const [ciudades, setCiudades] = useState<Ciudad[]>([]);
   const [comunas, setComunas] = useState<Comuna[]>([]);
   const [zonas, setZonas] = useState<Zona[]>([]);
   const [barrios, setBarrios] = useState<Barrio[]>([]);
@@ -72,7 +69,6 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
   useEffect(() => {
     const cargar = <T,>(url: string, set: (v: T[]) => void) =>
       fetch(url).then((r) => (r.ok ? r.json() : [])).then(set).catch(() => set([]));
-    cargar('/api/ciudades', setCiudades);
     cargar('/api/comunas', setComunas);
     cargar('/api/zonas', setZonas);
   }, []);
@@ -97,7 +93,6 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
       nombre:    defaultValues?.nombre    ?? '',
       apellidos: defaultValues?.apellidos ?? '',
       sexo:      (defaultValues?.sexo ?? undefined) as 'M' | 'F' | undefined,
-      ciudad_id: defaultValues?.ciudad_id ? String(defaultValues.ciudad_id) : '',
       direccion: defaultValues?.direccion ?? '',
       telefono:  defaultValues?.telefono  ?? '',
       email:     defaultValues?.email     ?? '',
@@ -113,7 +108,6 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
     <form
       onSubmit={handleSubmit((data) => onSubmit({
         ...data,
-        ciudad_id: aId(data.ciudad_id),
         barrio_id: aId(data.barrio_id),
         puesto_votacion_id: aId(data.puesto_votacion_id),
       }))}
@@ -138,20 +132,6 @@ export default function LiderForm({ defaultValues, onSubmit, isLoading, modoCuen
             <option value="M">Masculino</option>
             <option value="F">Femenino</option>
           </select>
-        </Field>
-        <Field label="Ciudad" error={errors.ciudad_id?.message}>
-          <Controller
-            name="ciudad_id"
-            control={control}
-            render={({ field }) => (
-              <select {...field} className={inputCls(!!errors.ciudad_id)}>
-                <option value="">Seleccionar...</option>
-                {ciudades.map((c) => (
-                  <option key={c.id} value={String(c.id)}>{c.nombre}</option>
-                ))}
-              </select>
-            )}
-          />
         </Field>
         <Field label="Fecha de nacimiento">
           <Controller

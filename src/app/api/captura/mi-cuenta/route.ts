@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   try {
     // Incluye la clave: el líder puede ver la suya con "Mostrar clave" (igual que en la app principal)
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT l.cedula, l.nombre, l.apellidos, l.sexo, l.ciudad_id, l.direccion, l.telefono, l.email, l.usuario, l.clave, ${LIDER_EXTRA_COLUMNAS}
+      `SELECT l.cedula, l.nombre, l.apellidos, l.sexo, l.direccion, l.telefono, l.email, l.usuario, l.clave, ${LIDER_EXTRA_COLUMNAS}
        FROM lideres l ${LIDER_EXTRA_JOINS} WHERE l.id = ? AND ${CON_ACCESO}`,
       [id],
     );
@@ -48,7 +48,6 @@ export async function PUT(req: NextRequest) {
     const clave = texto(body.clave, 255);
     const usuario = typeof body.usuario === 'string' ? body.usuario.trim() : '';
     const sexo = body.sexo === 'M' || body.sexo === 'F' ? body.sexo : null;
-    const ciudadId = Number.isInteger(Number(body.ciudad_id)) && Number(body.ciudad_id) > 0 ? Number(body.ciudad_id) : null;
 
     if (nombre.length < 2 || apellidos.length < 2) {
       return NextResponse.json({ error: 'Nombre y apellidos son requeridos' }, { status: 400 });
@@ -69,8 +68,8 @@ export async function PUT(req: NextRequest) {
     const [otros] = await pool.query<RowDataPacket[]>('SELECT id FROM lideres WHERE usuario = ? AND id <> ?', [usuario, id]);
     if (otros.length > 0) return NextResponse.json({ error: 'Ese usuario ya está en uso' }, { status: 409 });
 
-    const fields = ['nombre=?', 'apellidos=?', 'sexo=?', 'ciudad_id=?', 'direccion=?', 'telefono=?', 'email=?', 'usuario=?'];
-    const values: unknown[] = [nombre, apellidos, sexo, ciudadId, texto(body.direccion, 255), texto(body.telefono, 20), email || null, usuario];
+    const fields = ['nombre=?', 'apellidos=?', 'sexo=?', 'direccion=?', 'telefono=?', 'email=?', 'usuario=?'];
+    const values: unknown[] = [nombre, apellidos, sexo, texto(body.direccion, 255), texto(body.telefono, 20), email || null, usuario];
     fields.push(...LIDER_EXTRA_CAMPOS.map((c) => `${c}=?`));
     values.push(...liderExtraValores(body));
     if (clave) {

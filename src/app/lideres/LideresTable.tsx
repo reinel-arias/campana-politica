@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Ciudad, Lider } from '@/types';
+import { Lider } from '@/types';
 import Paginacion, { usePaginacion } from '@/components/Paginacion';
 
 // Edad cumplida hoy, a partir de año, mes y día
@@ -13,21 +13,18 @@ function edad(a: number, m: number, d: number) {
   return hoy.getFullYear() - a - (cumplio ? 0 : 1);
 }
 
-export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
-  lideres: Lider[]; ciudades: Ciudad[]; porPaginaInicial: number;
+export default function LideresTable({ lideres, porPaginaInicial }: {
+  lideres: Lider[]; porPaginaInicial: number;
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [query, setQuery] = useState('');
-  const [ciudadId, setCiudadId] = useState('');
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
-  const nombreCiudad = new Map(ciudades.map(c => [c.id, c.nombre]));
   const q = query.trim().toLowerCase();
 
   const filtrados = lideres.filter(l =>
-    (!q || `${l.nombre} ${l.apellidos}`.toLowerCase().includes(q) || l.cedula.toLowerCase().includes(q)) &&
-    (!ciudadId || String(l.ciudad_id ?? '') === ciudadId)
+    !q || `${l.nombre} ${l.apellidos}`.toLowerCase().includes(q) || l.cedula.toLowerCase().includes(q)
   );
 
   const { visibles, ...paginacion } = usePaginacion(filtrados, porPaginaInicial);
@@ -79,7 +76,6 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
       { header: 'Teléfono',         key: 'telefono',  width: 14 },
       { header: 'Email',            key: 'email',     width: 28 },
       { header: 'Dirección',        key: 'direccion', width: 30 },
-      { header: 'Ciudad',           key: 'ciudad',    width: 16 },
       { header: 'Comuna',           key: 'comuna',    width: 20 },
       { header: 'Barrio',           key: 'barrio',    width: 24 },
       { header: 'Zona',             key: 'zona',      width: 9 },
@@ -101,7 +97,6 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
         telefono:  l.telefono ?? '',
         email:     l.email ?? '',
         direccion: l.direccion ?? '',
-        ciudad:    (l.ciudad_id && nombreCiudad.get(l.ciudad_id)) || '',
         comuna:    l.comuna_nombre ?? '',
         barrio:    l.barrio_nombre ?? '',
         zona:      l.zona_codigo ? `Zona ${l.zona_codigo}` : '',
@@ -149,16 +144,6 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
           placeholder="Buscar por nombre o cédula..."
           className="w-full max-w-xs border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <select
-          value={ciudadId}
-          onChange={e => { setCiudadId(e.target.value); paginacion.setPagina(1); }}
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">Todas las ciudades</option>
-          {ciudades.map(c => (
-            <option key={c.id} value={String(c.id)}>{c.nombre}</option>
-          ))}
-        </select>
         <button
           onClick={handleExportar}
           disabled={filtrados.length === 0}
@@ -197,7 +182,6 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
               <th className="text-left px-5 py-3 text-slate-600 font-semibold">Cédula</th>
               <th className="text-left px-5 py-3 text-slate-600 font-semibold">Nombre</th>
               <th className="text-left px-5 py-3 text-slate-600 font-semibold hidden sm:table-cell">Teléfono</th>
-              <th className="text-left px-5 py-3 text-slate-600 font-semibold">Ciudad</th>
               <th className="text-center px-5 py-3 text-slate-600 font-semibold">Colaboradores</th>
               <th className="px-5 py-3"></th>
             </tr>
@@ -225,9 +209,6 @@ export default function LideresTable({ lideres, ciudades, porPaginaInicial }: {
                   {lider.direccion && <p className="text-xs text-slate-400 mt-0.5">{lider.direccion}</p>}
                 </td>
                 <td className="px-5 py-3.5 text-slate-500 hidden sm:table-cell">{lider.telefono}</td>
-                <td className="px-5 py-3.5 text-slate-500">
-                  {(lider.ciudad_id && nombreCiudad.get(lider.ciudad_id)) || '—'}
-                </td>
                 <td className="px-5 py-3.5 text-center">
                   <Link
                     href={`/colaboradores?lider_cedula=${lider.cedula}`}

@@ -55,7 +55,7 @@ export async function middleware(req: NextRequest) {
 
   // ── API compartida: acepta sesión principal O de captura ─────────────────
   // comunas y zonas: el líder solo puede leer las listas (formulario de Mi cuenta)
-  const sharedApis = ['/api/barrios', '/api/puestos', '/api/colaboradores', '/api/ciudades'];
+  const sharedApis = ['/api/barrios', '/api/puestos', '/api/colaboradores'];
   const soloLectura = ['/api/comunas', '/api/zonas'];
   if (
     sharedApis.some((p) => pathname.startsWith(p)) ||
